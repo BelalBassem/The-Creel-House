@@ -1,0 +1,14 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Run Backrooms",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/build/Backrooms",
+      "cwd": "${workspaceFolder}",
+      "MIMode": "lldb",
+      "preLaunchTask": "Build macOS Backrooms"
+    }
+  ]
+}
