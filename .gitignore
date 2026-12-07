@@ -9,8 +9,8 @@
 /compile_commands.json
 
 # Compiler and debugger output
+# (no *.obj here: .obj is also the Wavefront model format in assets/)
 *.o
-*.obj
 *.dSYM/
 *.pdb
 *.ilk

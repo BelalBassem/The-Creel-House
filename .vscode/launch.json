@@ -2,13 +2,13 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Run Backrooms",
+      "name": "Run HauntedHouse",
       "type": "cppdbg",
       "request": "launch",
-      "program": "${workspaceFolder}/build/Backrooms",
+      "program": "${workspaceFolder}/build/HauntedHouse",
       "cwd": "${workspaceFolder}",
       "MIMode": "lldb",
-      "preLaunchTask": "Build macOS Backrooms"
+      "preLaunchTask": "Build macOS HauntedHouse"
     }
   ]
 }

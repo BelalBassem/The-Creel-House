@@ -2,7 +2,7 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "Build macOS Backrooms",
+      "label": "Build macOS HauntedHouse",
       "type": "shell",
       "command": "sh ./build-macos.sh --build-only",
       "options": { "cwd": "${workspaceFolder}" },

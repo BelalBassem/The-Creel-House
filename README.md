@@ -72,11 +72,14 @@ The stack is the same as Project 1, plus GLM and tinyobjloader. Everything is in
 ```sh
 sh ./build-macos.sh               # build + run
 sh ./build-macos.sh --build-only  # build only (also the VS Code default build task)
+sh ./build-windows.sh             # Windows (Git Bash + MinGW + Ninja); GLFW from %USERPROFILE%/dev-libs/glfw or $GLFW_DIR
+./build/HauntedHouse --selftest shots   # scripted tour: saves a screenshot per step into shots/, then exits
 ```
 
 ### Rules that keep the build working
 - **Every `.cpp` under `src/` is compiled automatically** (a glob in CMakeLists). Add your files; you don't need to edit `CMakeLists.txt`. If CMake doesn't see a new file, re-run the build script.
 - `STB_IMAGE_IMPLEMENTATION` and `TINYOBJLOADER_IMPLEMENTATION` are defined **only** in `src/vendor/third_party.cpp`. Never define them in your own files; just `#include` the headers.
+- **Include OpenGL/GLFW through `#include "core/GL.h"`**: it includes GLAD before GLFW, the order they need.
 - **Load files using the path macros. Never use relative paths:**
   ```cpp
   std::string(ASSET_DIR)  + "parlor/piano/piano.obj"
@@ -107,7 +110,7 @@ These are the **only** points where your code touches another member's code. Eac
 | `include/scenes/nursery/`, `src/scenes/nursery/`, `assets/nursery/` | Belal | `NurseryScene.h`, plus one class per interactive object |
 | `include/audio/`, `src/audio/`, `assets/audio/` | Belal | `Audio.h` |
 | `assets/player/` | Azar | Player model |
-| `assets/hud/`, `shaders/hud.*`, `shaders/basic.*` | Karam | Button images and the HUD shader |
+| `assets/hud/`, `assets/test/`, `shaders/hud.*`, `shaders/basic.*` | Karam | HUD shader, test models for the placeholder rooms |
 | `CMakeLists.txt`, `build-macos.sh`, `src/vendor/` | Karam | Shared; talk to Karam before changing them |
 
 **Don't edit another member's files.** Ask them, or open a PR and tag them.
@@ -175,7 +178,9 @@ public:
     std::vector<Interactable*> interactables;  // exactly the 4 interactive objects
 };
 ```
-**Main loop order (Karam):** input → `player.update` → `interaction.update` → `scene->update` → set the flashlight (`lights.spot`) to the camera position and direction → `lights.update(dt)` → `lights.upload(lit)` → `scene->draw(lit)` → draw the player → `hud.draw`.
+**Until your part is pushed:** `include/core/bridge/` uses your real header when it exists and an engine stand-in when it doesn't (see `include/core/bridge/README.md`), so `main` always compiles and runs. No changes are needed when your files land: just keep the names and signatures from this section.
+
+**Main loop order (Karam):** input → `player.processInput` (skipped while `interaction.busy()`) → `camera.follow` → `interaction.update` → `scene->update` → set the flashlight (`lights.spot`) to the camera position and direction → `lights.update(dt)` → `lights.upload(lit)` → `scene->draw(lit)` → draw the player → `hud.draw`.
 
 ### 5.4 Player, camera and interaction (Azar)
 ```cpp
@@ -188,6 +193,7 @@ public:
     void setMode(CameraMode m);   CameraMode mode() const;
     void togglePerspective();     // FP <-> TP; from Top/Front/Side returns to normal nav
     void frameScene(const AABB& roomBox);   // used by Top/Front/Side
+    void follow(const Player& p, float dt);  // called every frame by the main loop: place the camera from the player
     // Horror tools, used by Mazen and Belal in their scenes:
     void setShake(float amplitude, float frequency);   // 0 = off
     void setRoll(float degrees);
@@ -307,14 +313,14 @@ These are suggestions; the owner can change them.
 ## 7. Detailed tasks
 
 ### Karam: engine, rendering and integration lead
-- [ ] `src/main.cpp`: GLFW window (4.1 core, forward-compatible), GLAD, depth test, the game loop with `deltaTime`, and Esc to quit
-- [ ] `Shader` (load from files in `shaders/`, report compile/link errors clearly)
-- [ ] `Model`: tinyobjloader → VAO/VBO (layout from 5.2); diffuse texture from the `.mtl` via stb_image; a fallback white texture; compute bounds
-- [ ] `Transform`, `AABB`, `GameContext`, and the `Scene` base class, **pushed on day 1** (others depend on them)
-- [ ] `shaders/basic.vert/.frag`: a temporary unlit textured shader, so everyone can test before Mazen's `lit` shader is ready
-- [ ] `SceneManager`: owns both scenes, keys **1/2** switch at any time, calls `onExit/onEnter`, puts the player at `spawnPos`
-- [ ] Key dispatch: **E** → `interaction.tryInteract`, **F1–F4** → camera modes, **H** → `scene->setHorror(!horror)`, **L** → `lights.cycleIntensity()`
-- [ ] **HUD**: 4 on-screen buttons (Top, Front, Side, Perspective) drawn as 2D quads with labels; mouse click and F-keys both work; the active view is highlighted. Also show the scene name, and a "Press E" prompt when `interaction.nearby()` finds something.
+- [x] `src/main.cpp`: GLFW window (4.1 core, forward-compatible), GLAD, depth test, the game loop with `deltaTime`, and Esc to quit
+- [x] `Shader` (load from files in `shaders/`, report compile/link errors clearly)
+- [x] `Model`: tinyobjloader → VAO/VBO (layout from 5.2); diffuse texture from the `.mtl` via stb_image; a fallback white texture; compute bounds
+- [x] `Transform`, `AABB`, `GameContext`, and the `Scene` base class, **pushed on day 1** (others depend on them)
+- [x] `shaders/basic.vert/.frag`: a temporary unlit textured shader, so everyone can test before Mazen's `lit` shader is ready
+- [x] `SceneManager`: owns both scenes, keys **1/2** switch at any time, calls `onExit/onEnter`, puts the player at `spawnPos`
+- [x] Key dispatch: **E** → `interaction.tryInteract`, **F1–F4** → camera modes, **H** → `scene->setHorror(!horror)`, **L** → `lights.cycleIntensity()`
+- [x] **HUD**: 4 on-screen buttons (Top, Front, Side, Perspective) drawn as 2D quads with labels; mouse click and F-keys both work; the active view is highlighted. Also show the scene name, and a "Press E" prompt when `interaction.nearby()` finds something.
 - [ ] Merge everyone's work daily and keep `main` compiling at all times
 - [ ] Final submission: zip **only the `.h/.cpp/.c` files** (no assets) as `[Team name]-[Member name].zip`; upload to Drive and grant access
 

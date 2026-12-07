@@ -13,10 +13,10 @@ else
     cmake -S . -B build/cmake
 fi
 cmake --build build/cmake --parallel
-cp build/cmake/Backrooms build/Backrooms
+cp build/cmake/HauntedHouse build/HauntedHouse
 
 if [ "${1:-}" = "--build-only" ]; then
     exit 0
 fi
 
-exec ./build/Backrooms "$@"
+exec ./build/HauntedHouse "$@"
