@@ -1,5 +1,4 @@
 #version 410 core
-// 2D overlay (Karam). Positions are window pixels, origin top-left.
 layout (location = 0) in vec2 aPos;
 layout (location = 1) in vec4 aColor;
 

@@ -1,8 +1,5 @@
-// Haunted House: DMET 502 Project 2. Entry point; everything lives in core/Game.
-//   HauntedHouse                     play
-//   HauntedHouse --selftest <dir>    scripted tour that saves screenshots to <dir>, then exits
 #include <string>
-#include "core/Game.h"
+#include "app/Game.h"
 
 int main(int argc, char** argv) {
     Game game;

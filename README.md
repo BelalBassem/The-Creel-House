@@ -56,30 +56,32 @@ Detailed task lists are in §7.
 
 ## 4. Tech stack and build
 
-The stack is the same as Project 1, plus GLM and tinyobjloader. Everything is in `include/`, so the only thing to install is GLFW.
+The stack is the same as Project 1, plus GLM and Assimp. Install GLFW and CMake 3.22 or later. CMake can use an installed Assimp on macOS. Otherwise, the first build downloads and builds Assimp with the OBJ importer.
+
+The Lab 4 template's Assimp 6.0.5 headers are in `include/assimp/`. The game builds against the headers and library from the same platform-specific Assimp package selected by CMake.
 
 | Part | Library | Notes |
 |---|---|---|
 | Window and input | GLFW (`brew install glfw cmake`) | Same as P1 |
 | OpenGL loader | `include/glad.c` | **OpenGL 4.1 core profile** (the highest macOS supports; satisfies "3.3 or later") |
 | Math | GLM (`include/glm/`) | `#include <glm/glm.hpp>`, `<glm/gtc/matrix_transform.hpp>`, `<glm/gtc/type_ptr.hpp>` |
-| Model loading | tinyobjloader (`include/tiny_obj_loader.h`) | **`.obj` + `.mtl` only** |
+| Model loading | Assimp | **`.obj` + `.mtl`** with external diffuse images |
 | Textures | stb_image (`include/stb_image.h`) | Same as P1 |
 | HUD text | stb_easy_font (`include/stb_easy_font.h`) | Same as P1 |
 | Audio | miniaudio (`include/miniaudio.h/.c`) | Same as P1 |
 
 ### Build and run
 ```sh
-sh ./build-macos.sh               # build + run
-sh ./build-macos.sh --build-only  # build only (also the VS Code default build task)
-sh ./build-windows.sh             # Windows (Git Bash + MinGW + Ninja); GLFW from %USERPROFILE%/dev-libs/glfw or $GLFW_DIR
-./build/HauntedHouse --selftest shots   # scripted tour: saves a screenshot per step into shots/, then exits
+sh ./build-macos.sh
+sh ./build-macos.sh --build-only
+sh ./build-windows.sh
+./build/HauntedHouse --selftest shots
 ```
 
 ### Rules that keep the build working
 - **Every `.cpp` under `src/` is compiled automatically** (a glob in CMakeLists). Add your files; you don't need to edit `CMakeLists.txt`. If CMake doesn't see a new file, re-run the build script.
-- `STB_IMAGE_IMPLEMENTATION` and `TINYOBJLOADER_IMPLEMENTATION` are defined **only** in `src/vendor/third_party.cpp`. Never define them in your own files; just `#include` the headers.
-- **Include OpenGL/GLFW through `#include "core/GL.h"`**: it includes GLAD before GLFW, the order they need.
+- `src/app/Model.cpp` compiles the `stb_image` implementation. Other source files can use `stb_image.h` with a regular include.
+- **Include OpenGL/GLFW through `#include "app/GL.h"`**: it includes GLAD before GLFW, the order they need.
 - **Load files using the path macros. Never use relative paths:**
   ```cpp
   std::string(ASSET_DIR)  + "parlor/piano/piano.obj"
@@ -103,7 +105,7 @@ These are the **only** points where your code touches another member's code. Eac
 
 | Folder | Owner | Example files they will create |
 |---|---|---|
-| `include/core/`, `src/core/`, `src/main.cpp` | Karam | `Shader.h`, `Model.h`, `Transform.h`, `Scene.h`, `SceneManager.h`, `GameContext.h`, `Hud.h` |
+| `include/app/`, `src/app/`, `src/main.cpp` | Karam | `Shader.h`, `Model.h`, `Transform.h`, `Scene.h`, `SceneManager.h`, `GameContext.h`, `Hud.h` |
 | `include/player/`, `src/player/` | Azar | `Player.h`, `Camera.h`, `Interactable.h`, `InteractionSystem.h` |
 | `include/lighting/`, `src/lighting/`, `shaders/lit.*` | Mazen | `Lights.h` (`LightSetup`) |
 | `include/scenes/parlor/`, `src/scenes/parlor/`, `assets/parlor/` | Mazen | `ParlorScene.h`, plus one class per interactive object |
@@ -111,7 +113,7 @@ These are the **only** points where your code touches another member's code. Eac
 | `include/audio/`, `src/audio/`, `assets/audio/` | Belal | `Audio.h` |
 | `assets/player/` | Azar | Player model |
 | `assets/hud/`, `assets/test/`, `shaders/hud.*`, `shaders/basic.*` | Karam | HUD shader, test models for the placeholder rooms |
-| `CMakeLists.txt`, `build-macos.sh`, `src/vendor/` | Karam | Shared; talk to Karam before changing them |
+| `CMakeLists.txt`, `build-macos.sh` | Karam | Shared; talk to Karam before changing them |
 
 **Don't edit another member's files.** Ask them, or open a PR and tag them.
 
@@ -122,21 +124,20 @@ layout (location = 1) in vec3 aNormal;
 layout (location = 2) in vec2 aUV;
 
 uniform mat4 u_Model, u_View, u_Projection;
-uniform sampler2D u_Diffuse;    // texture unit 0, bound by Model::draw
-uniform vec3 u_Tint;            // default (1,1,1). Used for color-change interactions
-uniform vec3 u_Emissive;        // default (0,0,0). Used for glowing objects
-uniform vec3 u_ViewPos;         // camera position, for specular
-// Light uniforms: defined by Mazen in LightSetup::upload() (see 5.5)
+uniform sampler2D u_Diffuse;
+uniform vec3 u_Tint;
+uniform vec3 u_Emissive;
+uniform vec3 u_ViewPos;
 ```
 
 ### 5.3 Core (Karam)
 ```cpp
-struct Transform {                       // core/Transform.h
+struct Transform {
     glm::vec3 position{0}, rotationDeg{0}, scale{1};
-    glm::mat4 matrix() const;            // T * Ry * Rx * Rz * S
+    glm::mat4 matrix() const;
 };
 
-class Shader {                           // core/Shader.h
+class Shader {
 public:
     Shader(const std::string& vertPath, const std::string& fragPath);
     void use() const;
@@ -145,40 +146,40 @@ public:
     void setMat4(const char*, const glm::mat4&) const;
 };
 
-class Model {                            // core/Model.h  (tinyobjloader + stb_image)
+class Model {
 public:
     explicit Model(const std::string& objPath);
     void draw(const Shader& s, const glm::mat4& model,
               glm::vec3 tint = glm::vec3(1), glm::vec3 emissive = glm::vec3(0)) const;
-    glm::vec3 minBounds, maxBounds;      // in the model's local space
+    glm::vec3 minBounds, maxBounds;
 };
 
 struct AABB { glm::vec3 min, max; };
 
-struct GameContext {                     // core/GameContext.h, passed to scenes each frame
+struct GameContext {
     Camera*  camera;   Player* player;   Audio* audio;
-    bool     horror;   float   time;     // seconds since start
+    bool     horror;   float   time;
 };
 
-class Scene {                            // core/Scene.h
+class Scene {
 public:
     virtual ~Scene() = default;
     virtual const char* name() const = 0;
-    virtual void load() = 0;                                   // load models once
-    virtual void update(float dt, GameContext& ctx) = 0;       // animations + horror logic
-    virtual void draw(const Shader& lit) = 0;                  // draw every model
-    virtual void setHorror(bool on, GameContext& ctx) = 0;     // H pressed: start/stop effect
-    virtual void onEnter(GameContext& ctx) {}                  // scene switched to
-    virtual void onExit(GameContext& ctx)  {}                  // scene switched away from
+    virtual void load() = 0;
+    virtual void update(float dt, GameContext& ctx) = 0;
+    virtual void draw(const Shader& lit) = 0;
+    virtual void setHorror(bool on, GameContext& ctx) = 0;
+    virtual void onEnter(GameContext& ctx) {}
+    virtual void onExit(GameContext& ctx)  {}
 
-    AABB walkArea;                         // player can't leave this (x/z)
-    AABB roomBox;                          // whole room, used to frame Top/Front/Side views
+    AABB walkArea;
+    AABB roomBox;
     glm::vec3 spawnPos{0};  float spawnYawDeg = 0;
-    LightSetup lights;                     // Mazen's type
-    std::vector<Interactable*> interactables;  // exactly the 4 interactive objects
+    LightSetup lights;
+    std::vector<Interactable*> interactables;
 };
 ```
-**Until your part is pushed:** `include/core/bridge/` uses your real header when it exists and an engine stand-in when it doesn't (see `include/core/bridge/README.md`), so `main` always compiles and runs. No changes are needed when your files land: just keep the names and signatures from this section.
+**Until your part is pushed:** `include/app/bridge/` uses your real header when it exists and an engine stand-in when it doesn't (see `include/app/bridge/README.md`), so `main` always compiles and runs. No changes are needed when your files land: just keep the names and signatures from this section.
 
 **Main loop order (Karam):** input → `player.processInput` (skipped while `interaction.busy()`) → `camera.follow` → `interaction.update` → `scene->update` → set the flashlight (`lights.spot`) to the camera position and direction → `lights.update(dt)` → `lights.upload(lit)` → `scene->draw(lit)` → draw the player → `hud.draw`.
 
@@ -186,52 +187,51 @@ public:
 ```cpp
 enum class CameraMode { FirstPerson, ThirdPerson, Top, Front, Side };
 
-class Camera {                           // player/Camera.h
+class Camera {
 public:
     glm::mat4 view() const;  glm::mat4 projection(float aspect) const;
     glm::vec3 position() const;  glm::vec3 front() const;
     void setMode(CameraMode m);   CameraMode mode() const;
-    void togglePerspective();     // FP <-> TP; from Top/Front/Side returns to normal nav
-    void frameScene(const AABB& roomBox);   // used by Top/Front/Side
-    void follow(const Player& p, float dt);  // called every frame by the main loop: place the camera from the player
-    // Horror tools, used by Mazen and Belal in their scenes:
-    void setShake(float amplitude, float frequency);   // 0 = off
+    void togglePerspective();
+    void frameScene(const AABB& roomBox);
+    void follow(const Player& p, float dt);
+    void setShake(float amplitude, float frequency);
     void setRoll(float degrees);
     void setFovOffset(float degrees);
 };
 
-class Player {                           // player/Player.h
+class Player {
 public:
-    void processInput(GLFWwindow* w, float dt, const AABB& walkArea);  // WASD + arrows
-    void draw(const Shader& lit) const;  // hidden in first person
+    void processInput(GLFWwindow* w, float dt, const AABB& walkArea);
+    void draw(const Shader& lit) const;
     glm::vec3 position; float yawDeg, pitchDeg;
 };
 
-class Interactable {                     // player/Interactable.h. Scene owners subclass it
+class Interactable {
 public:
     virtual ~Interactable() = default;
     std::string name;
     Model*     model = nullptr;
-    Transform  base;                     // initial state (reset() returns here)
-    Transform  current;                  // what is drawn
+    Transform  base;
+    Transform  current;
     glm::vec3  tint{1}, emissive{0};
-    float      range = 2.0f;             // max distance from player (m)
-    float      maxAngleDeg = 30.0f;      // max angle between view dir and dir to object
-    glm::vec3  focusCamPos, focusCamTarget;  // camera during interaction (object fills the view)
-    float      duration = 3.0f;          // seconds the interaction plays
+    float      range = 2.0f;
+    float      maxAngleDeg = 30.0f;
+    glm::vec3  focusCamPos, focusCamTarget;
+    float      duration = 3.0f;
 
-    virtual void animate(float t, float dt) = 0;   // t goes 0 -> duration
+    virtual void animate(float t, float dt) = 0;
     virtual void reset() { current = base; tint = glm::vec3(1); emissive = glm::vec3(0); }
-    virtual void horrorIdle(float dt) {}           // slow self-animation in horror mode
+    virtual void horrorIdle(float dt) {}
     void draw(const Shader& s) const { model->draw(s, current.matrix(), tint, emissive); }
 };
 
-class InteractionSystem {                // player/InteractionSystem.h
+class InteractionSystem {
 public:
-    bool tryInteract(const Player&, Camera&, Scene&);  // E pressed. false if nothing in range+angle
-    void update(float dt, Camera&);      // fly-in -> animate -> fly-out -> reset()
-    bool busy() const;                   // true while an interaction is playing (lock movement)
-    Interactable* nearby(const Player&, const Scene&) const;  // for the HUD "Press E" prompt
+    bool tryInteract(const Player&, Camera&, Scene&);
+    void update(float dt, Camera&);
+    bool busy() const;
+    Interactable* nearby(const Player&, const Scene&) const;
 };
 ```
 
@@ -241,30 +241,29 @@ struct DirLight   { glm::vec3 direction, color; float intensity; };
 struct PointLight { glm::vec3 position, color;  float intensity, range; };
 struct SpotLight  { glm::vec3 position, direction, color; float intensity, innerDeg, outerDeg; };
 
-struct LightSetup {                      // lighting/Lights.h
+struct LightSetup {
     float ambient = 0.05f;
-    DirLight dir;                        // moonlight
-    std::vector<PointLight> points;      // max 4 (fireplace, candles, lamp...)
-    SpotLight spot;                      // player's flashlight (Karam updates it from the camera)
+    DirLight dir;
+    std::vector<PointLight> points;
+    SpotLight spot;
 
-    void update(float dt);               // automatic effects (candle flicker etc.)
+    void update(float dt);
     void upload(const Shader& lit) const;
-    void cycleIntensity();               // L key
+    void cycleIntensity();
 
-    // Horror tools, used by Mazen and Belal in their scenes:
-    void setDim(float factor);           // 1 = normal, 0 = dark
-    void setTint(glm::vec3 color);       // multiplies every light color
-    void setFlicker(float rate);         // 0 = off
+    void setDim(float factor);
+    void setTint(glm::vec3 color);
+    void setFlicker(float rate);
 };
 ```
 
 ### 5.6 Audio (Belal)
 ```cpp
-class Audio {                            // audio/Audio.h  (miniaudio)
+class Audio {
 public:
     bool init();
-    void play(const std::string& name);              // one-shot, e.g. "footstep"
-    void loop(const std::string& name, bool on);     // e.g. "horror_parlor"
+    void play(const std::string& name);
+    void loop(const std::string& name, bool on);
 };
 ```
 Sound names map to `assets/audio/<name>.mp3`. Agreed names: `footstep`, `boundary`, `view_change`, `scene_switch`, `interact_<object>`, `horror_parlor`, `horror_nursery`, `ambience`.
@@ -315,7 +314,7 @@ These are suggestions; the owner can change them.
 ### Karam: engine, rendering and integration lead
 - [x] `src/main.cpp`: GLFW window (4.1 core, forward-compatible), GLAD, depth test, the game loop with `deltaTime`, and Esc to quit
 - [x] `Shader` (load from files in `shaders/`, report compile/link errors clearly)
-- [x] `Model`: tinyobjloader → VAO/VBO (layout from 5.2); diffuse texture from the `.mtl` via stb_image; a fallback white texture; compute bounds
+- [x] `Model`: Assimp → VAO/VBO/EBO (layout from 5.2); diffuse texture from the `.mtl` via stb_image; a fallback white texture; compute bounds
 - [x] `Transform`, `AABB`, `GameContext`, and the `Scene` base class, **pushed on day 1** (others depend on them)
 - [x] `shaders/basic.vert/.frag`: a temporary unlit textured shader, so everyone can test before Mazen's `lit` shader is ready
 - [x] `SceneManager`: owns both scenes, keys **1/2** switch at any time, calls `onExit/onEnter`, puts the player at `spawnPos`
