@@ -1,0 +1,8 @@
+newmtl mat_0
+Kd 1.0000 1.0000 1.0000
+map_Kd Chandelier_01_diff_1k.jpg
+
+newmtl mat_1
+Kd 0.8000 0.8000 0.8000
+map_Kd Chandelier_01_diff_1k.jpg
+
