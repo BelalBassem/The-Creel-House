@@ -1,5 +1,7 @@
 #include "app/Game.h"
-#include "app/bridge/Scenes.h"
+#include "app/AtticScene.h"
+#include "app/Audio.h"
+#include "app/LivingScene.h"
 
 #include <algorithm>
 #include <cstdio>
@@ -58,18 +60,15 @@ bool Game::init() {
     m_camera = std::make_unique<Camera>();
     m_player = std::make_unique<Player>();
     m_interaction = std::make_unique<InteractionSystem>();
-    m_audio = std::make_unique<Audio>();
-    if (!m_audio->init()) std::cerr << "[Game] audio failed to start; continuing without sound" << std::endl;
     m_hud = std::make_unique<Hud>();
 
     m_ctx.camera = m_camera.get();
     m_ctx.player = m_player.get();
-    m_ctx.audio = m_audio.get();
 
-    m_scenes.add(makeParlorScene());
-    m_scenes.add(makeNurseryScene());
+    m_scenes.add(std::make_unique<LivingScene>());
+    m_scenes.add(std::make_unique<AtticScene>());
     m_scenes.start(m_ctx);
-    m_audio->loop("ambience", true);
+    if (m_ctx.audio) m_ctx.audio->loop("ambience", true);
     return true;
 }
 
@@ -79,7 +78,6 @@ Game::~Game() {
     m_interaction.reset();
     m_player.reset();
     m_camera.reset();
-    m_audio.reset();
     m_lit.reset();
     m_basic.reset();
     if (m_window) glfwDestroyWindow(m_window);
@@ -259,12 +257,12 @@ void Game::setView(CameraMode m) {
     if (m_camera->mode() == m) return;
     m_camera->frameScene(m_scenes.current().roomBox);
     m_camera->setMode(m);
-    m_audio->play("view_change");
+    if (m_ctx.audio) m_ctx.audio->play("view_change");
 }
 
 void Game::togglePerspective() {
     m_camera->togglePerspective();
-    m_audio->play("view_change");
+    if (m_ctx.audio) m_ctx.audio->play("view_change");
 }
 
 void Game::switchScene(int index) {

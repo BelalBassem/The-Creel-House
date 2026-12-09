@@ -1,0 +1,6 @@
+newmtl vecna_sculpt_vecna_mat_01
+Kd 1.000000 1.000000 1.000000
+map_Kd vecna_sculpt_color_01.jpg
+
+newmtl vecna_sculpt_base_mat_02
+Kd 1.000000 1.000000 1.000000

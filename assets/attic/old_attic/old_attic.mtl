@@ -1,0 +1,27 @@
+newmtl old_attic_dachboden_1_5m_material_u1_v1_01
+Kd 1.000000 1.000000 1.000000
+map_Kd old_attic_color_01.jpg
+
+newmtl old_attic_dachboden_1_5m_material_u1_v2_02
+Kd 1.000000 1.000000 1.000000
+map_Kd old_attic_color_02.jpg
+
+newmtl old_attic_dachboden_1_5m_material_u1_v3_03
+Kd 1.000000 1.000000 1.000000
+map_Kd old_attic_color_03.jpg
+
+newmtl old_attic_dachboden_1_5m_material_u2_v1_04
+Kd 1.000000 1.000000 1.000000
+map_Kd old_attic_color_04.jpg
+
+newmtl old_attic_dachboden_1_5m_material_u2_v2_05
+Kd 1.000000 1.000000 1.000000
+map_Kd old_attic_color_05.jpg
+
+newmtl old_attic_dachboden_1_5m_material_u3_v1_06
+Kd 1.000000 1.000000 1.000000
+map_Kd old_attic_color_06.jpg
+
+newmtl old_attic_dachboden_1_5m_material_u3_v2_07
+Kd 1.000000 1.000000 1.000000
+map_Kd old_attic_color_07.jpg

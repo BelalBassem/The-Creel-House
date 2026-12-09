@@ -1,7 +1,7 @@
 #include "app/SceneManager.h"
-#include "app/bridge/Audio.h"
-#include "app/bridge/Camera.h"
-#include "app/bridge/Player.h"
+#include "app/Audio.h"
+#include "app/Camera.h"
+#include "app/Player.h"
 
 #include <iostream>
 

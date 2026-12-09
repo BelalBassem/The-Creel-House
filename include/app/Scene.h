@@ -3,7 +3,7 @@
 #include <glm/glm.hpp>
 #include "app/AABB.h"
 #include "app/GameContext.h"
-#include "app/bridge/Lights.h"
+#include "app/Lights.h"
 
 class Shader;
 class Interactable;

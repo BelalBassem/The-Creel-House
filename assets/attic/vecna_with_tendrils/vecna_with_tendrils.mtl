@@ -1,0 +1,14 @@
+newmtl vecna_with_tendrils_material_003_01
+Kd 1.000000 1.000000 1.000000
+map_Kd vecna_with_tendrils_color_01.png
+
+newmtl vecna_with_tendrils_vecna_02
+Kd 1.000000 1.000000 1.000000
+map_Kd vecna_with_tendrils_color_02.png
+
+newmtl vecna_with_tendrils_eyes_03
+Kd 1.000000 1.000000 1.000000
+map_Kd vecna_with_tendrils_color_04.png
+
+newmtl vecna_with_tendrils_teeth_04
+Kd 1.000000 1.000000 1.000000

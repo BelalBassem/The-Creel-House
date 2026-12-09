@@ -4,7 +4,7 @@
 #include <vector>
 #include <glm/glm.hpp>
 #include "app/Shader.h"
-#include "app/bridge/Camera.h"
+#include "app/Camera.h"
 
 struct HudState {
     std::string sceneName;

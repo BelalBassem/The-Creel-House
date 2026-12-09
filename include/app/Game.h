@@ -5,10 +5,9 @@
 #include "app/Hud.h"
 #include "app/SceneManager.h"
 #include "app/Shader.h"
-#include "app/bridge/Audio.h"
-#include "app/bridge/Camera.h"
-#include "app/bridge/InteractionSystem.h"
-#include "app/bridge/Player.h"
+#include "app/Camera.h"
+#include "app/InteractionSystem.h"
+#include "app/Player.h"
 
 class Game {
 public:
@@ -40,7 +39,6 @@ private:
     std::unique_ptr<Camera> m_camera;
     std::unique_ptr<Player> m_player;
     std::unique_ptr<InteractionSystem> m_interaction;
-    std::unique_ptr<Audio> m_audio;
     std::unique_ptr<Hud> m_hud;
     SceneManager m_scenes;
     GameContext m_ctx;
