@@ -2,6 +2,7 @@
 #include "app/Scene.h"
 #include <memory>
 #include "model.h"
+#include "../include/app/AtticInteraction.h"
 #include "app/Transform.h"
 class AtticScene : public Scene {
 public:
@@ -15,6 +16,11 @@ private:
     std::unique_ptr<Model> room, fan, bookShelf, tv, portal;
     std::unique_ptr<Model> vecnaStatue, vecnaBody, radio, walkie;
 
+    PortalInteraction portalInteraction;
+    VecnaInteraction vecnaInteraction;
+    FanHeadInteraction fanHeadInteraction;
+    TVScreenInteraction tvScreenInteraction;
+    
     Transform roomTransform, fanTransform, bookShelfTransform, tvTransform, portalTransform;
     Transform vecnaStatueTransform, vecnaBodyTransform, radioTransform, walkieTransform;
 };

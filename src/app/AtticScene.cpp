@@ -42,6 +42,22 @@ void AtticScene::load() {
     walkieTransform.scale = glm::vec3(0.193f);
     walkieTransform.rotationDeg.y = -90.0f;
 
+    portalInteraction.name = "Portal";
+    portalInteraction.model = portal.get();
+    portalInteraction.base = portalTransform;
+    portalInteraction.current = portalInteraction.base;
+    portalInteraction.range = 2.5f;
+    portalInteraction.maxAngleDeg = 45.0f;
+
+    vecnaInteraction.name = "Vecna";
+    vecnaInteraction.model = vecnaBody.get();
+    vecnaInteraction.base = vecnaBodyTransform;
+    vecnaInteraction.current = vecnaInteraction.base;
+    vecnaInteraction.range = 2.5f;
+    vecnaInteraction.maxAngleDeg = 45.0f;
+
+    interactables = {&portalInteraction, &vecnaInteraction};
+
     spawnPos = {0.0f, 0.0f, 0.25f};
     walkArea = {{-1.8f, 0.0f, -1.8f}, {1.8f, 0.0f, 2.0f}};
     roomBox = {room->minBounds * roomTransform.scale + roomTransform.position,
@@ -55,9 +71,9 @@ void AtticScene::draw(const Shader& lit) {
     fan->Draw(lit, fanTransform.matrix());
     bookShelf->Draw(lit, bookShelfTransform.matrix());
     tv->Draw(lit, tvTransform.matrix());
-    portal->Draw(lit, portalTransform.matrix());
+    portalInteraction.draw(lit);
     vecnaStatue->Draw(lit, vecnaStatueTransform.matrix());
-    vecnaBody->Draw(lit, vecnaBodyTransform.matrix());
+    vecnaInteraction.draw(lit);
     radio->Draw(lit, radioTransform.matrix());
     walkie->Draw(lit, walkieTransform.matrix());
 }
