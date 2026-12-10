@@ -1,5 +1,4 @@
 #pragma once
-// Lights.h - Mazen. Shared lighting system (README 5.5). Used by every scene.
 #include <vector>
 #include <glm/glm.hpp>
 
@@ -28,30 +27,25 @@ struct SpotLight {
 };
 
 struct LightSetup {
-    static constexpr int kMaxPointLights = 4;   // must match MAX_POINT_LIGHTS in lit.frag
-
     float ambient = 0.10f;
     DirLight dir;
     std::vector<PointLight> points;
     SpotLight spot;
 
-    void update(float dt);                  // advances light animation time
-    void upload(const Shader& lit) const;   // sends everything to lit.frag
-    void cycleIntensity();                  // L key: next lighting preset
+    void update(float dt);
+    void upload(const Shader& lit) const;
+    void cycleIntensity();
 
-    // Horror / effect tools (all reversible: setDim(1), setTint(vec3(1)), setFlicker(0))
-    void setDim(float factor);              // 1 = normal, <1 darker
-    void setTint(glm::vec3 color);          // multiplies all light colors, (1,1,1) = none
-    void setFlicker(float rate);            // 0 = gentle automatic flicker, >0 = erratic horror flicker
-
-    const char* presetName() const;
+    void setDim(float factor);
+    void setTint(glm::vec3 color);
+    void setFlicker(float rate);
 
 private:
-    float m_time = 0.0f;
-    int m_preset = 0;
-    float m_dim = 1.0f;
-    glm::vec3 m_tint{1.0f};
-    float m_flickerRate = 0.0f;
+    float time = 0.0f;
+    int preset = 0;
+    float dim = 1.0f;
+    glm::vec3 tint{1.0f};
+    float flickerRate = 0.0f;
 
     float pointFlicker(int index) const;
     float spotFlicker() const;

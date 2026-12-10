@@ -3,186 +3,164 @@
 #include "app/Audio.h"
 
 #include <cmath>
-#include <string>
-
-namespace {
-std::unique_ptr<Model> loadLivingModel(const std::string& relPath) {
-    return std::make_unique<Model>("assets/living/" + relPath);
-}
-}
 
 void LivingScene::load() {
-    // Room bounds: 11m wide (X), 3.8m tall (Y), 9m deep (Z)
-    roomBox     = {{-5.5f, 0.0f, -4.5f}, {5.5f, 3.8f, 4.5f}};
-    walkArea    = {{-4.7f, 0.0f, -3.7f}, {4.7f, 0.0f, 3.7f}};
-    spawnPos    = {0.0f, 0.0f, 3.3f};
+    roomBox = {{-5.5f, 0.0f, -4.5f}, {5.5f, 3.8f, 4.5f}};
+    walkArea = {{-4.7f, 0.0f, -3.7f}, {4.7f, 0.0f, 3.7f}};
+    spawnPos = {0.0f, 0.0f, 3.3f};
     spawnYawDeg = 0.0f;
 
-    // 6 separate room-shell models (no file repeated)
-    m_floor     = loadLivingModel("room/living_floor.obj");
-    m_wallBack  = loadLivingModel("room/living_wall_back.obj");
-    m_wallFront = loadLivingModel("room/living_wall_front.obj");
-    m_wallLeft  = loadLivingModel("room/living_wall_left.obj");
-    m_wallRight = loadLivingModel("room/living_wall_right.obj");
-    m_ceiling   = loadLivingModel("room/living_ceiling.obj");
+    floor = std::make_unique<Model>("assets/living/room/living_floor.obj");
+    wallBack = std::make_unique<Model>("assets/living/room/living_wall_back.obj");
+    wallFront = std::make_unique<Model>("assets/living/room/living_wall_front.obj");
+    wallLeft = std::make_unique<Model>("assets/living/room/living_wall_left.obj");
+    wallRight = std::make_unique<Model>("assets/living/room/living_wall_right.obj");
+    ceiling = std::make_unique<Model>("assets/living/room/living_ceiling.obj");
 
-    // 8 distinct textured furniture models
-    m_chairModel      = loadLivingModel("rocking_chair/rocking_chair.obj");
-    m_clockModel      = loadLivingModel("grandfather_clock/grandfather_clock.obj");
-    m_statueModel     = loadLivingModel("gothic_statue/gothic_statue.obj");
-    m_portraitModel   = loadLivingModel("portrait/portrait.obj");
-    m_chandelierModel = loadLivingModel("chandelier/chandelier.obj");
-    m_tableModel      = loadLivingModel("coffee_table/coffee_table.obj");
-    m_sofaModel       = loadLivingModel("sofa/sofa.obj");
-    m_cabinetModel    = loadLivingModel("cabinet/cabinet.obj");
+    chairModel = std::make_unique<Model>("assets/living/rocking_chair/rocking_chair.obj");
+    clockModel = std::make_unique<Model>("assets/living/grandfather_clock/grandfather_clock.obj");
+    statueModel = std::make_unique<Model>("assets/living/gothic_statue/gothic_statue.obj");
+    portraitModel = std::make_unique<Model>("assets/living/portrait/portrait.obj");
+    chandelierModel = std::make_unique<Model>("assets/living/chandelier/chandelier.obj");
+    tableModel = std::make_unique<Model>("assets/living/coffee_table/coffee_table.obj");
+    sofaModel = std::make_unique<Model>("assets/living/sofa/sofa.obj");
+    cabinetModel = std::make_unique<Model>("assets/living/cabinet/cabinet.obj");
 
-    // Static furniture placement
-    m_sofaTf.position       = {0.0f, 0.0f, -2.5f};
-    m_sofaTf.scale          = glm::vec3(1.25f);
+    sofaTransform.position = {0.0f, 0.0f, -2.5f};
+    sofaTransform.scale = glm::vec3(1.25f);
 
-    m_tableTf.position      = {0.0f, 0.0f, -0.5f};
-    m_tableTf.scale         = glm::vec3(0.95f);
+    tableTransform.position = {0.0f, 0.0f, -0.5f};
+    tableTransform.scale = glm::vec3(0.95f);
 
-    m_cabinetTf.position    = {3.5f, 0.0f, -3.7f};
-    m_cabinetTf.rotationDeg = {0.0f, -20.0f, 0.0f};
+    cabinetTransform.position = {3.5f, 0.0f, -3.7f};
+    cabinetTransform.rotationDeg = {0.0f, -20.0f, 0.0f};
 
-    m_chandelierBase.position = {0.0f, 3.8f, -0.5f};
-    m_chandelierBase.scale    = glm::vec3(1.35f);
-    m_chandelierCurr          = m_chandelierBase;
+    chandelierBase.position = {0.0f, 3.8f, -0.5f};
+    chandelierBase.scale = glm::vec3(1.35f);
+    chandelierTransform = chandelierBase;
 
     setupInteractables();
     setupLights();
 }
 
 void LivingScene::setupInteractables() {
-    // 1. Rocking Chair (Rotation) - left of coffee table
-    m_chair.name             = "Rocking Chair";
-    m_chair.model            = m_chairModel.get();
-    m_chair.base.position    = {-2.5f, -0.10f, -0.2f};
-    m_chair.base.rotationDeg = {0.0f, 70.0f, 0.0f};
-    m_chair.base.scale       = glm::vec3(1.15f);
-    m_chair.current          = m_chair.base;
-    m_chair.range            = 2.8f;
-    m_chair.maxAngleDeg      = 45.0f;
-    m_chair.focusCamPos      = {-0.6f, 1.1f, 0.6f};
-    m_chair.focusCamTarget   = {-2.5f, 0.55f, -0.2f};
+    chair.name = "Rocking Chair";
+    chair.model = chairModel.get();
+    chair.base.position = {-2.5f, -0.10f, -0.2f};
+    chair.base.rotationDeg = {0.0f, 70.0f, 0.0f};
+    chair.base.scale = glm::vec3(1.15f);
+    chair.current = chair.base;
+    chair.range = 2.8f;
+    chair.maxAngleDeg = 45.0f;
+    chair.focusCamPos = {-0.6f, 1.1f, 0.6f};
+    chair.focusCamTarget = {-2.5f, 0.55f, -0.2f};
 
-    // 2. Grandfather Clock (Translation) - back-left corner
-    m_clock.name             = "Grandfather Clock";
-    m_clock.model            = m_clockModel.get();
-    m_clock.base.position    = {-3.5f, 0.0f, -3.8f};
-    m_clock.base.rotationDeg = {0.0f, 25.0f, 0.0f};
-    m_clock.current          = m_clock.base;
-    m_clock.range            = 3.0f;
-    m_clock.maxAngleDeg      = 40.0f;
-    m_clock.focusCamPos      = {-2.6f, 1.25f, -1.5f};
-    m_clock.focusCamTarget   = {-3.5f, 1.1f, -3.8f};
+    clock.name = "Grandfather Clock";
+    clock.model = clockModel.get();
+    clock.base.position = {-3.5f, 0.0f, -3.8f};
+    clock.base.rotationDeg = {0.0f, 25.0f, 0.0f};
+    clock.current = clock.base;
+    clock.range = 3.0f;
+    clock.maxAngleDeg = 40.0f;
+    clock.focusCamPos = {-2.6f, 1.25f, -1.5f};
+    clock.focusCamTarget = {-3.5f, 1.1f, -3.8f};
 
-    // 3. Gothic Statue (Scaling) - right side of the living room
-    m_statue.name             = "Gothic Statue";
-    m_statue.model            = m_statueModel.get();
-    m_statue.base.position    = {3.1f, 0.02f, 0.1f};
-    m_statue.base.rotationDeg = {0.0f, -110.0f, 0.0f};
-    m_statue.base.scale       = glm::vec3(0.85f);
-    m_statue.current          = m_statue.base;
-    m_statue.range            = 3.2f;
-    m_statue.maxAngleDeg      = 42.0f;
-    m_statue.focusCamPos      = {0.9f, 1.1f, 0.6f};
-    m_statue.focusCamTarget   = {3.1f, 0.85f, 0.1f};
+    statue.name = "Gothic Statue";
+    statue.model = statueModel.get();
+    statue.base.position = {3.1f, 0.02f, 0.1f};
+    statue.base.rotationDeg = {0.0f, -110.0f, 0.0f};
+    statue.base.scale = glm::vec3(0.85f);
+    statue.current = statue.base;
+    statue.range = 3.2f;
+    statue.maxAngleDeg = 42.0f;
+    statue.focusCamPos = {0.9f, 1.1f, 0.6f};
+    statue.focusCamTarget = {3.1f, 0.85f, 0.1f};
 
-    // 4. Fancy Portrait (Color + Emissive) - hanging on back wall
-    m_portrait.name           = "Portrait Painting";
-    m_portrait.model          = m_portraitModel.get();
-    m_portrait.base.position  = {0.0f, 2.15f, -4.46f};
-    m_portrait.base.scale     = glm::vec3(2.2f);
-    m_portrait.current        = m_portrait.base;
-    m_portrait.range          = 3.5f;
-    m_portrait.maxAngleDeg    = 38.0f;
-    m_portrait.focusCamPos    = {0.0f, 2.15f, -2.5f};
-    m_portrait.focusCamTarget = {0.0f, 2.15f, -4.46f};
+    portrait.name = "Portrait Painting";
+    portrait.model = portraitModel.get();
+    portrait.base.position = {0.0f, 2.15f, -4.46f};
+    portrait.base.scale = glm::vec3(2.2f);
+    portrait.current = portrait.base;
+    portrait.range = 3.5f;
+    portrait.maxAngleDeg = 38.0f;
+    portrait.focusCamPos = {0.0f, 2.15f, -2.5f};
+    portrait.focusCamTarget = {0.0f, 2.15f, -4.46f};
 
-    interactables = {&m_chair, &m_clock, &m_statue, &m_portrait};
+    interactables = {&chair, &clock, &statue, &portrait};
 }
 
 void LivingScene::setupLights() {
     lights.ambient = 0.09f;
 
-    // 1. Directional: cool moonlight
     lights.dir.direction = {-0.35f, -0.85f, -0.40f};
-    lights.dir.color     = {0.55f, 0.68f, 0.95f};
+    lights.dir.color = {0.55f, 0.68f, 0.95f};
     lights.dir.intensity = 0.45f;
 
-    // 2. Point lights: chandelier + back wall warm lamp + side accent
     lights.points.clear();
     lights.points.push_back({{0.0f, 2.75f, -0.5f}, {1.00f, 0.82f, 0.55f}, 1.4f, 10.5f});
-    lights.points.push_back({{-2.2f, 2.00f, -3.2f}, {1.00f, 0.58f, 0.25f}, 1.0f,  7.5f});
-    lights.points.push_back({{3.0f, 1.70f, -1.0f}, {1.00f, 0.70f, 0.40f}, 0.9f,  7.0f});
+    lights.points.push_back({{-2.2f, 2.00f, -3.2f}, {1.00f, 0.58f, 0.25f}, 1.0f, 7.5f});
+    lights.points.push_back({{3.0f, 1.70f, -1.0f}, {1.00f, 0.70f, 0.40f}, 0.9f, 7.0f});
 
-    // 3. Spotlight (flashlight): position/direction updated every frame by Game.cpp
-    lights.spot.color     = {1.0f, 0.97f, 0.90f};
+    lights.spot.color = {1.0f, 0.97f, 0.90f};
     lights.spot.intensity = 2.2f;
-    lights.spot.innerDeg  = 15.0f;
-    lights.spot.outerDeg  = 24.0f;
+    lights.spot.innerDeg = 15.0f;
+    lights.spot.outerDeg = 24.0f;
 }
 
 void LivingScene::update(float dt, GameContext& ctx) {
-    m_camMode = ctx.camera ? ctx.camera->mode() : CameraMode::FirstPerson;
-    m_camPos  = ctx.camera ? ctx.camera->position() : glm::vec3(0.0f);
+    if (ctx.camera) {
+        camMode = ctx.camera->mode();
+        camPos = ctx.camera->position();
+    }
 
-    // Boost moonlight slightly in Top/Front/Side views where the flashlight is far away
-    bool overview = (m_camMode == CameraMode::Top ||
-                     m_camMode == CameraMode::Front ||
-                     m_camMode == CameraMode::Side);
-    lights.dir.intensity = overview ? 1.05f : 0.45f;
+    if (camMode == CameraMode::Top || camMode == CameraMode::Front || camMode == CameraMode::Side)
+        lights.dir.intensity = 1.05f;
+    else
+        lights.dir.intensity = 0.45f;
 
-    if (!m_horror) return;
+    if (!horror) return;
 
-    m_horrorTime += dt;
+    horrorTime += dt;
 
-    // 1. Autonomous object animations
-    for (Interactable* it : interactables) it->horrorIdle(dt);
+    for (Interactable* it : interactables)
+        it->horrorIdle(dt);
 
-    // Chandelier + its point light swing together like a pendulum
-    float sway = std::sin(m_horrorTime * 2.2f);
-    m_chandelierCurr.rotationDeg.z = 16.0f * sway;
+    float sway = sin(horrorTime * 2.2f);
+    chandelierTransform.rotationDeg.z = 16.0f * sway;
     lights.points[0].position = {0.55f * sway, 2.75f, -0.5f};
 
-    // 2. Camera movement (heartbeat shake + subtle roll)
     if (ctx.camera) {
-        float beat = 0.03f + 0.04f * std::pow(0.5f + 0.5f * std::sin(m_horrorTime * 5.0f), 4.0f);
+        float beat = 0.04f + 0.03f * sin(horrorTime * 5.0f);
         ctx.camera->setShake(beat, 15.0f);
-        ctx.camera->setRoll(4.5f * std::sin(m_horrorTime * 1.4f));
+        ctx.camera->setRoll(4.5f * sin(horrorTime * 1.4f));
     }
 }
 
 void LivingScene::draw(const Shader& lit) {
-    const glm::mat4 id(1.0f);
+    glm::mat4 identity(1.0f);
 
-    // Room shell: skip any wall/ceiling the camera is outside of (handles Top/Front/Side & Third-Person)
-    m_floor->Draw(lit, id);
-    if (m_camPos.z > roomBox.min.z) m_wallBack->Draw(lit, id);
-    if (m_camPos.z < roomBox.max.z) m_wallFront->Draw(lit, id);
-    if (m_camPos.x > roomBox.min.x) m_wallLeft->Draw(lit, id);
-    if (m_camPos.x < roomBox.max.x) m_wallRight->Draw(lit, id);
-    if (m_camPos.y < roomBox.max.y) m_ceiling->Draw(lit, id);
+    floor->Draw(lit, identity);
+    if (camPos.z > roomBox.min.z) wallBack->Draw(lit, identity);
+    if (camPos.z < roomBox.max.z) wallFront->Draw(lit, identity);
+    if (camPos.x > roomBox.min.x) wallLeft->Draw(lit, identity);
+    if (camPos.x < roomBox.max.x) wallRight->Draw(lit, identity);
+    if (camPos.y < roomBox.max.y) ceiling->Draw(lit, identity);
 
-    // Static furniture (hide chandelier in Top view so it doesn't cover the center table)
-    m_sofaModel->Draw(lit, m_sofaTf.matrix());
-    m_tableModel->Draw(lit, m_tableTf.matrix());
-    m_cabinetModel->Draw(lit, m_cabinetTf.matrix());
-    if (m_camMode != CameraMode::Top)
-        m_chandelierModel->Draw(lit, m_chandelierCurr.matrix());
+    sofaModel->Draw(lit, sofaTransform.matrix());
+    tableModel->Draw(lit, tableTransform.matrix());
+    cabinetModel->Draw(lit, cabinetTransform.matrix());
+    if (camMode != CameraMode::Top)
+        chandelierModel->Draw(lit, chandelierTransform.matrix());
 
-    // 4 interactive objects
-    for (const Interactable* it : interactables) it->draw(lit);
+    for (const Interactable* it : interactables)
+        it->draw(lit);
 }
 
 void LivingScene::setHorror(bool on, GameContext& ctx) {
-    m_horror = on;
-    m_horrorTime = 0.0f;
+    horror = on;
+    horrorTime = 0.0f;
 
     if (on) {
-        // Light horror: dim, eerie tint, erratic flicker, ghostly green + crimson lamps
         lights.setDim(0.55f);
         lights.setTint({0.82f, 1.0f, 0.82f});
         lights.setFlicker(6.5f);
@@ -196,14 +174,14 @@ void LivingScene::setHorror(bool on, GameContext& ctx) {
         }
         if (ctx.audio) ctx.audio->loop("horror_living", true);
     } else {
-        // Cleanly restore lights, camera, chandelier, interactables, and audio
         setupLights();
         lights.setDim(1.0f);
         lights.setTint(glm::vec3(1.0f));
         lights.setFlicker(0.0f);
 
-        m_chandelierCurr = m_chandelierBase;
-        for (Interactable* it : interactables) it->reset();
+        chandelierTransform = chandelierBase;
+        for (Interactable* it : interactables)
+            it->reset();
 
         if (ctx.camera) {
             ctx.camera->setShake(0.0f, 0.0f);
