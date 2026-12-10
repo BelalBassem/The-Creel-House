@@ -4,8 +4,8 @@
 #include "app/GameContext.h"
 #include "app/Hud.h"
 #include "app/SceneManager.h"
-#include "app/Shader.h"
-#include "app/Camera.h"
+#include "shader.h"
+#include "camera.h"
 #include "app/InteractionSystem.h"
 #include "app/Player.h"
 

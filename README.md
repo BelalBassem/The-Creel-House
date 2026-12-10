@@ -84,10 +84,10 @@ sh ./build-windows.sh
 - **Every `.cpp` under `src/` is compiled automatically** (a glob in CMakeLists). Add your files; you don't need to edit `CMakeLists.txt`. If CMake doesn't see a new file, re-run the build script.
 - `src/app/Model.cpp` compiles the `stb_image` implementation. Other source files can use `stb_image.h` with a regular include.
 - **Include OpenGL/GLFW through `#include "app/GL.h"`**: it includes GLAD before GLFW, the order they need.
-- **Load files using the path macros. Never use relative paths:**
+- **Load assets and shaders using paths relative to the project root.** The build scripts start the game from that directory.
   ```cpp
-  std::string(ASSET_DIR)  + "living/piano/piano.obj"
-  std::string(SHADER_DIR) + "lit.vert"
+  "assets/living/piano/piano.obj"
+  "shaders/lit.vert"
   ```
 - **Never push code that doesn't compile.** A submission with compile errors gets a zero. Run `--build-only` before every push.
 

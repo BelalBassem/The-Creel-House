@@ -1,0 +1,64 @@
+# Silent hill-old attic
+# Katydid (https://sketchfab.com/Katydid.)
+# https://sketchfab.com/3d-models/silent-hill-old-attic-a4074576b51f46399e88fd02ec7913bd
+# SKETCHFAB Standard (https://sketchfab.com/licenses)
+
+newmtl attic_material_01
+Kd 1.000000 1.000000 1.000000
+map_Kd attic_color_01.png
+
+newmtl attic_material_03
+Kd 1.000000 1.000000 1.000000
+map_Kd attic_color_02.png
+
+newmtl attic_material_04
+Kd 1.000000 1.000000 1.000000
+map_Kd attic_color_03.png
+
+newmtl attic_material_05
+Kd 1.000000 1.000000 1.000000
+map_Kd attic_color_04.png
+
+newmtl attic_material_06
+Kd 1.000000 1.000000 1.000000
+map_Kd attic_color_05.png
+
+newmtl attic_material_07
+Kd 1.000000 1.000000 1.000000
+map_Kd attic_color_06.png
+
+newmtl attic_material_08
+Kd 1.000000 1.000000 1.000000
+map_Kd attic_color_07.png
+
+newmtl attic_material_09
+Kd 1.000000 1.000000 1.000000
+map_Kd attic_color_08.png
+
+newmtl attic_material_10
+Kd 1.000000 1.000000 1.000000
+map_Kd attic_color_09.png
+
+newmtl attic_material_11
+Kd 1.000000 1.000000 1.000000
+map_Kd attic_color_10.png
+
+newmtl attic_material_12
+Kd 1.000000 1.000000 1.000000
+map_Kd attic_color_11.png
+
+newmtl attic_material_13
+Kd 1.000000 1.000000 1.000000
+map_Kd attic_color_12.png
+
+newmtl attic_material_14
+Kd 1.000000 1.000000 1.000000
+map_Kd attic_color_13.png
+
+newmtl attic_material_15
+Kd 1.000000 1.000000 1.000000
+map_Kd attic_color_14.png
+
+newmtl attic_material_16
+Kd 1.000000 1.000000 1.000000
+map_Kd attic_color_15.png

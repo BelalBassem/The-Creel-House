@@ -1,3 +1,7 @@
+#define STB_IMAGE_IMPLEMENTATION
+#include "stb_image.h"
+#undef STB_IMAGE_IMPLEMENTATION
+
 #include "app/Game.h"
 #include "app/AtticScene.h"
 #include "app/Audio.h"
@@ -46,10 +50,11 @@ bool Game::init() {
     glfwSetKeyCallback(m_window, keyCallback);
     glfwSetMouseButtonCallback(m_window, mouseCallback);
 
-    m_basic = std::make_unique<Shader>(std::string(SHADER_DIR) + "basic.vert", std::string(SHADER_DIR) + "basic.frag");
+    m_basic = std::make_unique<Shader>("shaders/basic.vert", "shaders/basic.frag");
     if (!m_basic->valid()) return false;
     m_sceneShader = m_basic.get();
-    const std::string litV = std::string(SHADER_DIR) + "lit.vert", litF = std::string(SHADER_DIR) + "lit.frag";
+    const char* litV = "shaders/lit.vert";
+    const char* litF = "shaders/lit.frag";
     if (std::filesystem::exists(litV) && std::filesystem::exists(litF)) {
         m_lit = std::make_unique<Shader>(litV, litF);
         if (m_lit->valid()) m_sceneShader = m_lit.get();

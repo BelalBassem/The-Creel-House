@@ -2,7 +2,7 @@
 #include <cmath>
 #include <glm/glm.hpp>
 #include "app/Scene.h"
-#include "app/Camera.h"
+#include "camera.h"
 #include "app/Player.h"
 #include "app/Interactable.h"
 

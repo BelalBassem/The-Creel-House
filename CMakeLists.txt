@@ -46,8 +46,6 @@ target_include_directories(HauntedHouse PRIVATE
 target_link_libraries(HauntedHouse PRIVATE glfw OpenGL::GL assimp::assimp)
 
 target_compile_definitions(HauntedHouse PRIVATE
-    ASSET_DIR="${CMAKE_SOURCE_DIR}/assets/"
-    SHADER_DIR="${CMAKE_SOURCE_DIR}/shaders/"
     GL_SILENCE_DEPRECATION
 )
 

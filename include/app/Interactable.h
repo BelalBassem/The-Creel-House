@@ -1,7 +1,7 @@
 #pragma once
 #include <string>
 #include <glm/glm.hpp>
-#include "app/Model.h"
+#include "model.h"
 #include "app/Transform.h"
 
 class Shader;
@@ -22,5 +22,5 @@ public:
     virtual void animate(float t, float dt) = 0;
     virtual void reset() { current = base; tint = glm::vec3(1); emissive = glm::vec3(0); }
     virtual void horrorIdle(float) {}
-    void draw(const Shader& s) const { model->draw(s, current.matrix(), tint, emissive); }
+    void draw(const Shader& s) const { model->Draw(s, current.matrix(), tint, emissive); }
 };

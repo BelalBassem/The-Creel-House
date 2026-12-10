@@ -1,6 +1,6 @@
 #include "app/SceneManager.h"
 #include "app/Audio.h"
-#include "app/Camera.h"
+#include "camera.h"
 #include "app/Player.h"
 
 #include <iostream>

@@ -38,7 +38,7 @@ bool isActive(int button, CameraMode m) {
 }
 
 Hud::Hud() {
-    m_shader = std::make_unique<Shader>(std::string(SHADER_DIR) + "hud.vert", std::string(SHADER_DIR) + "hud.frag");
+    m_shader = std::make_unique<Shader>("shaders/hud.vert", "shaders/hud.frag");
     glGenVertexArrays(1, &m_vao);
     glGenBuffers(1, &m_vbo);
     glBindVertexArray(m_vao);

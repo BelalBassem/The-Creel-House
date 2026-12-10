@@ -1,5 +1,5 @@
 #include "app/LivingScene.h"
-#include "app/Shader.h"
+#include "shader.h"
 #include "app/Audio.h"
 
 #include <cmath>
@@ -7,7 +7,7 @@
 
 namespace {
 std::unique_ptr<Model> loadLivingModel(const std::string& relPath) {
-    return std::make_unique<Model>(std::string(ASSET_DIR) + "living/" + relPath);
+    return std::make_unique<Model>("assets/living/" + relPath);
 }
 }
 
@@ -159,19 +159,19 @@ void LivingScene::draw(const Shader& lit) {
     const glm::mat4 id(1.0f);
 
     // Room shell: skip any wall/ceiling the camera is outside of (handles Top/Front/Side & Third-Person)
-    m_floor->draw(lit, id);
-    if (m_camPos.z > roomBox.min.z) m_wallBack->draw(lit, id);
-    if (m_camPos.z < roomBox.max.z) m_wallFront->draw(lit, id);
-    if (m_camPos.x > roomBox.min.x) m_wallLeft->draw(lit, id);
-    if (m_camPos.x < roomBox.max.x) m_wallRight->draw(lit, id);
-    if (m_camPos.y < roomBox.max.y) m_ceiling->draw(lit, id);
+    m_floor->Draw(lit, id);
+    if (m_camPos.z > roomBox.min.z) m_wallBack->Draw(lit, id);
+    if (m_camPos.z < roomBox.max.z) m_wallFront->Draw(lit, id);
+    if (m_camPos.x > roomBox.min.x) m_wallLeft->Draw(lit, id);
+    if (m_camPos.x < roomBox.max.x) m_wallRight->Draw(lit, id);
+    if (m_camPos.y < roomBox.max.y) m_ceiling->Draw(lit, id);
 
     // Static furniture (hide chandelier in Top view so it doesn't cover the center table)
-    m_sofaModel->draw(lit, m_sofaTf.matrix());
-    m_tableModel->draw(lit, m_tableTf.matrix());
-    m_cabinetModel->draw(lit, m_cabinetTf.matrix());
+    m_sofaModel->Draw(lit, m_sofaTf.matrix());
+    m_tableModel->Draw(lit, m_tableTf.matrix());
+    m_cabinetModel->Draw(lit, m_cabinetTf.matrix());
     if (m_camMode != CameraMode::Top)
-        m_chandelierModel->draw(lit, m_chandelierCurr.matrix());
+        m_chandelierModel->Draw(lit, m_chandelierCurr.matrix());
 
     // 4 interactive objects
     for (const Interactable* it : interactables) it->draw(lit);

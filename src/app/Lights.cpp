@@ -1,5 +1,5 @@
 #include "app/Lights.h"
-#include "app/Shader.h"
+#include "shader.h"
 
 #include <algorithm>
 #include <cmath>

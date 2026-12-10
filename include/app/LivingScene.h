@@ -1,10 +1,10 @@
 #pragma once
 // LivingScene.h - Mazen. Scene 1: The Living Room (8 textured models, 4 interactions, horror mode).
 #include <memory>
-#include "app/Model.h"
+#include "model.h"
 #include "app/Scene.h"
 #include "app/Transform.h"
-#include "app/Camera.h"
+#include "camera.h"
 #include "app/LivingInteractables.h"
 
 class LivingScene : public Scene {

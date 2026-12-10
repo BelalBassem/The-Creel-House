@@ -3,8 +3,8 @@
 #include <string>
 #include <vector>
 #include <glm/glm.hpp>
-#include "app/Shader.h"
-#include "app/Camera.h"
+#include "shader.h"
+#include "camera.h"
 
 struct HudState {
     std::string sceneName;
