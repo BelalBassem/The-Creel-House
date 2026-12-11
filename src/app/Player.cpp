@@ -11,6 +11,7 @@ const float ARROW_TURN_SPEED = 90.0f;
 const float EYE_HEIGHT       = 1.7f;
 const float PLAYER_HEIGHT    = 1.8f;
 const float MODEL_YAW_OFFSET = 180.0f;
+const float MODEL_STAND_UP   = 90.0f;
 const char* MODEL_PATH       = "assets/player/player.obj";
 }
 Player::Player() {
@@ -64,16 +65,22 @@ void Player::processInput(GLFWwindow* w, float dt, const AABB& walkArea) {
     m_wasBlocked = blocked;
 }
 void Player::draw(const Shader& lit) const {
-        if (!visible || !m_model || m_model->meshes.empty()) return;
+    if (!visible || !m_model || m_model->meshes.empty()) return;
 
-    float height = m_model->maxBounds.y - m_model->minBounds.y;
+    glm::mat4 standUp = glm::rotate(glm::mat4(1.0f), glm::radians(MODEL_STAND_UP), glm::vec3(1.0f, 0.0f, 0.0f));
+    glm::vec3 a  = glm::vec3(standUp * glm::vec4(m_model->minBounds, 1.0f));
+    glm::vec3 b  = glm::vec3(standUp * glm::vec4(m_model->maxBounds, 1.0f));
+    glm::vec3 lo = glm::min(a, b), hi = glm::max(a, b);
+
+    float height = hi.y - lo.y;
     float s = (height > 0.0f) ? PLAYER_HEIGHT / height : 1.0f;
-    glm::vec3 c = (m_model->minBounds + m_model->maxBounds) * 0.5f;
+    glm::vec3 c = (lo + hi) * 0.5f;
 
     glm::mat4 model(1.0f);
     model = glm::translate(model, position);
     model = glm::rotate(model, glm::radians(MODEL_YAW_OFFSET - yawDeg), WORLD_UP);
     model = glm::scale(model, glm::vec3(s));
-    model = glm::translate(model, glm::vec3(-c.x, -m_model->minBounds.y, -c.z));
+    model = glm::translate(model, glm::vec3(-c.x, -lo.y, -c.z));
+    model = model * standUp;
     m_model->Draw(lit, model);
 }
