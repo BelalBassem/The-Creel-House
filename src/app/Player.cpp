@@ -64,7 +64,7 @@ void Player::processInput(GLFWwindow* w, float dt, const AABB& walkArea) {
     m_wasBlocked = blocked;
 }
 void Player::draw(const Shader& lit) const {
-    if (!visible || !m_model || !m_model->loaded()) return;
+        if (!visible || !m_model || m_model->meshes.empty()) return;
 
     float height = m_model->maxBounds.y - m_model->minBounds.y;
     float s = (height > 0.0f) ? PLAYER_HEIGHT / height : 1.0f;
