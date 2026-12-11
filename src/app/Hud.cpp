@@ -5,15 +5,22 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include "stb_easy_font.h"
 
-namespace {
+const char* BUTTON_LABELS[4] = {"TOP  [F1]", "FRONT  [F2]", "SIDE  [F3]", "PERSPECTIVE  [F4]"};
 
-const char* kLabels[4] = {"TOP  [F1]", "FRONT  [F2]", "SIDE  [F3]", "PERSPECTIVE  [F4]"};
+const float MARGIN = 16.0f;
+const float BUTTON_GAP = 8.0f;
+const float BUTTON_H = 34.0f;
+const float BUTTON_PAD = 14.0f;
+const float BUTTON_TEXT = 1.6f;
+const float GLYPH_H = 7.0f;
 
-constexpr float kMargin = 16.0f, kGap = 8.0f, kButtonH = 34.0f, kButtonPad = 14.0f;
-constexpr float kButtonText = 1.6f;
-constexpr float kGlyphH = 7.0f;
-
-const glm::vec4 kWhite(1.0f), kGrey(0.75f, 0.75f, 0.78f, 1.0f), kRed(0.95f, 0.15f, 0.12f, 1.0f);
+const glm::vec4 WHITE(1.0f);
+const glm::vec4 GREY(0.75f, 0.75f, 0.78f, 1.0f);
+const glm::vec4 RED(0.95f, 0.15f, 0.12f, 1.0f);
+const glm::vec4 HELP_COLOR(0.8f, 0.8f, 0.85f, 0.8f);
+const glm::vec4 PROMPT_BOX(0.0f, 0.0f, 0.0f, 0.7f);
+const glm::vec4 BUTTON_ON(0.75f, 0.12f, 0.10f, 0.92f),  BORDER_ON(1.0f, 0.45f, 0.4f, 1.0f);
+const glm::vec4 BUTTON_OFF(0.06f, 0.06f, 0.08f, 0.75f), BORDER_OFF(0.45f, 0.45f, 0.5f, 0.9f);
 
 const char* modeName(CameraMode m) {
     switch (m) {
@@ -35,10 +42,9 @@ bool isActive(int button, CameraMode m) {
     }
 }
 
-}
-
 Hud::Hud() {
     m_shader = std::make_unique<Shader>("shaders/hud.vert", "shaders/hud.frag");
+
     glGenVertexArrays(1, &m_vao);
     glGenBuffers(1, &m_vbo);
     glBindVertexArray(m_vao);
@@ -56,8 +62,9 @@ Hud::~Hud() {
 }
 
 void Hud::rect(float x, float y, float w, float h, const glm::vec4& c) {
-    const Vertex a{{x, y}, c}, b{{x + w, y}, c}, d{{x + w, y + h}, c}, e{{x, y + h}, c};
-    m_verts.insert(m_verts.end(), {a, b, d, a, d, e});
+    const Vertex topLeft{{x, y}, c}, topRight{{x + w, y}, c};
+    const Vertex bottomRight{{x + w, y + h}, c}, bottomLeft{{x, y + h}, c};
+    m_verts.insert(m_verts.end(), {topLeft, topRight, bottomRight, topLeft, bottomRight, bottomLeft});
 }
 
 float Hud::textWidth(const std::string& s, float scale) const {
@@ -69,31 +76,32 @@ void Hud::text(float x, float y, const std::string& s, float scale, const glm::v
     struct EasyVert { float x, y, z; unsigned char c[4]; };
     static EasyVert buf[8192];
     std::string copy = s;
-    unsigned char unused[4] = {255, 255, 255, 255};
-    const int quads = stb_easy_font_print(0, 0, copy.data(), unused, buf, sizeof(buf));
+    const int quads = stb_easy_font_print(0, 0, copy.data(), nullptr, buf, sizeof(buf));
+
     for (int q = 0; q < quads; ++q) {
-        Vertex v[4];
-        for (int k = 0; k < 4; ++k) {
-            const EasyVert& e = buf[q * 4 + k];
-            v[k] = Vertex{{x + e.x * scale, y + e.y * scale}, color};
-        }
-        m_verts.insert(m_verts.end(), {v[0], v[1], v[2], v[0], v[2], v[3]});
+        const EasyVert& topLeft = buf[q * 4];
+        const EasyVert& bottomRight = buf[q * 4 + 2];
+        rect(x + topLeft.x * scale, y + topLeft.y * scale,
+             (bottomRight.x - topLeft.x) * scale, (bottomRight.y - topLeft.y) * scale, color);
     }
 }
 
-Hud::Rect Hud::buttonRect(int i, int winW, int) const {
-    float x = static_cast<float>(winW) - kMargin;
-    for (int b = 3; b >= i; --b) {
-        x -= textWidth(kLabels[b], kButtonText) + 2 * kButtonPad;
-        if (b > i) x -= kGap;
+Hud::Rect Hud::buttonRect(int i, int winW) const {
+    float x = winW - MARGIN;
+    for (int b = 3; b >= 0; --b) {
+        const float w = textWidth(BUTTON_LABELS[b], BUTTON_TEXT) + 2 * BUTTON_PAD;
+        x -= w;
+        if (b == i) return {x, MARGIN, w, BUTTON_H};
+        x -= BUTTON_GAP;
     }
-    return {x, kMargin, textWidth(kLabels[i], kButtonText) + 2 * kButtonPad, kButtonH};
+    return {};
 }
 
-Hud::Button Hud::buttonAt(double x, double y, int winW, int winH) const {
+Hud::Button Hud::buttonAt(double x, double y, int winW, int) const {
     for (int i = 0; i < 4; ++i) {
-        const Rect r = buttonRect(i, winW, winH);
-        if (x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h) return static_cast<Button>(i);
+        const Rect r = buttonRect(i, winW);
+        if (x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h)
+            return (Button)i;
     }
     return None;
 }
@@ -103,51 +111,46 @@ void Hud::draw(int winW, int winH, const HudState& st) {
     m_verts.clear();
 
     for (int i = 0; i < 4; ++i) {
-        const Rect r = buttonRect(i, winW, winH);
+        const Rect r = buttonRect(i, winW);
         const bool on = isActive(i, st.mode);
-        rect(r.x, r.y, r.w, r.h, on ? glm::vec4(0.75f, 0.12f, 0.10f, 0.92f) : glm::vec4(0.06f, 0.06f, 0.08f, 0.75f));
-        const glm::vec4 border = on ? glm::vec4(1.0f, 0.45f, 0.4f, 1.0f) : glm::vec4(0.45f, 0.45f, 0.5f, 0.9f);
+        const glm::vec4 border = on ? BORDER_ON : BORDER_OFF;
+        rect(r.x, r.y, r.w, r.h, on ? BUTTON_ON : BUTTON_OFF);
         rect(r.x, r.y, r.w, 2, border);
         rect(r.x, r.y + r.h - 2, r.w, 2, border);
         rect(r.x, r.y, 2, r.h, border);
         rect(r.x + r.w - 2, r.y, 2, r.h, border);
-        text(r.x + kButtonPad, r.y + (r.h - kGlyphH * kButtonText) * 0.5f, kLabels[i], kButtonText, kWhite);
+        text(r.x + BUTTON_PAD, r.y + (r.h - GLYPH_H * BUTTON_TEXT) / 2, BUTTON_LABELS[i], BUTTON_TEXT, WHITE);
     }
 
-    text(kMargin, kMargin, st.sceneName, 2.6f, kWhite);
-    text(kMargin, kMargin + 30, std::string("VIEW: ") + modeName(st.mode), 1.5f, kGrey);
-    if (st.horror) text(kMargin, kMargin + 52, "HORROR MODE", 1.8f, kRed);
+    text(MARGIN, MARGIN, st.sceneName, 2.6f, WHITE);
+    text(MARGIN, MARGIN + 30, std::string("VIEW: ") + modeName(st.mode), 1.5f, GREY);
+    if (st.horror) text(MARGIN, MARGIN + 52, "HORROR MODE", 1.8f, RED);
 
     if (!st.prompt.empty() && !st.busy) {
-        const float scale = 2.0f, w = textWidth(st.prompt, scale) + 32, h = kGlyphH * scale + 20;
-        const float x = (winW - w) * 0.5f, y = winH - 90.0f;
-        rect(x, y, w, h, glm::vec4(0.0f, 0.0f, 0.0f, 0.7f));
-        text(x + 16, y + 10, st.prompt, scale, kWhite);
+        const float w = textWidth(st.prompt, 2.0f) + 32;
+        const float h = GLYPH_H * 2.0f + 20;
+        const float x = (winW - w) / 2;
+        const float y = winH - 90.0f;
+        rect(x, y, w, h, PROMPT_BOX);
+        text(x + 16, y + 10, st.prompt, 2.0f, WHITE);
     }
 
-    text(kMargin, winH - kMargin - kGlyphH * 1.3f,
+    text(MARGIN, winH - MARGIN - GLYPH_H * 1.3f,
          "WASD move   ARROWS look   E interact   1/2 rooms   F1-F4 views   L light   H horror   ESC quit",
-         1.3f, glm::vec4(0.8f, 0.8f, 0.85f, 0.8f));
+         1.3f, HELP_COLOR);
 
-    flush(winW, winH);
-}
-
-void Hud::flush(int winW, int winH) {
-    if (m_verts.empty()) return;
-
-    const GLboolean depth = glIsEnabled(GL_DEPTH_TEST);
     glDisable(GL_DEPTH_TEST);
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
     m_shader->use();
-    m_shader->setMat4("u_Projection", glm::ortho(0.0f, float(winW), float(winH), 0.0f));
+    m_shader->setMat4("u_Projection", glm::ortho(0.0f, (float)winW, (float)winH, 0.0f));
     glBindVertexArray(m_vao);
     glBindBuffer(GL_ARRAY_BUFFER, m_vbo);
     glBufferData(GL_ARRAY_BUFFER, m_verts.size() * sizeof(Vertex), m_verts.data(), GL_STREAM_DRAW);
-    glDrawArrays(GL_TRIANGLES, 0, static_cast<GLsizei>(m_verts.size()));
+    glDrawArrays(GL_TRIANGLES, 0, (GLsizei)m_verts.size());
     glBindVertexArray(0);
 
     glDisable(GL_BLEND);
-    if (depth) glEnable(GL_DEPTH_TEST);
+    glEnable(GL_DEPTH_TEST);
 }

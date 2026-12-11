@@ -24,19 +24,16 @@ public:
     Hud& operator=(const Hud&) = delete;
 
     void draw(int winW, int winH, const HudState& state);
-
     Button buttonAt(double x, double y, int winW, int winH) const;
 
 private:
     struct Vertex { glm::vec2 pos; glm::vec4 color; };
+    struct Rect { float x, y, w, h; };
 
     void rect(float x, float y, float w, float h, const glm::vec4& color);
     void text(float x, float y, const std::string& s, float scale, const glm::vec4& color);
     float textWidth(const std::string& s, float scale) const;
-    void flush(int winW, int winH);
-
-    struct Rect { float x, y, w, h; };
-    Rect buttonRect(int i, int winW, int winH) const;
+    Rect buttonRect(int i, int winW) const;
 
     std::unique_ptr<Shader> m_shader;
     unsigned int m_vao = 0, m_vbo = 0;
