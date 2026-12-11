@@ -6,134 +6,31 @@
 #include <cmath>
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
-
+#include "app/AABB.h"
 #include "app/Player.h"
 
 enum class CameraMode { FirstPerson, ThirdPerson, Top, Front, Side };
 
-// Defines several possible options for camera movement. Used as abstraction to stay away from window-system specific input methods
-enum Camera_Movement {
-    FORWARD,
-    BACKWARD,
-    LEFT,
-    RIGHT,
-    UP,
-    DOWN
-};
-
-// Default camera values
-const float YAW = -90.0f;
-const float PITCH = 0.0f;
-const float SPEED = 2.5f;
-const float SENSITIVITY = 0.1f;
-const float ZOOM = 45.0f;
-
-
-// An abstract camera class that processes input and calculates the corresponding Euler Angles, Vectors and Matrices for use in OpenGL
-class Camera
-{
+class Camera {
 public:
-    // camera Attributes
-    glm::vec3 Position;
-    glm::vec3 Front;
-    glm::vec3 Up;
-    glm::vec3 Right;
-    glm::vec3 WorldUp;
-    // euler Angles
-    float Yaw;
-    float Pitch;
-    // camera options
-    float MovementSpeed;
-    float MouseSensitivity;
-    float Zoom;
-
-    // constructor with vectors
-    Camera(glm::vec3 position = glm::vec3(0.0f, 1.7f, 0.0f), glm::vec3 up = glm::vec3(0.0f, 1.0f, 0.0f), float yaw = YAW, float pitch = PITCH) : Front(glm::vec3(0.0f, 0.0f, -1.0f)), MovementSpeed(SPEED), MouseSensitivity(SENSITIVITY), Zoom(ZOOM)
-    {
-        Position = position;
-        WorldUp = up;
-        Yaw = yaw;
-        Pitch = pitch;
-        updateCameraVectors();
-    }
-    // constructor with scalar values
-    Camera(float posX, float posY, float posZ, float upX, float upY, float upZ, float yaw, float pitch) : Front(glm::vec3(0.0f, 0.0f, -1.0f)), MovementSpeed(SPEED), MouseSensitivity(SENSITIVITY), Zoom(ZOOM)
-    {
-        Position = glm::vec3(posX, posY, posZ);
-        WorldUp = glm::vec3(upX, upY, upZ);
-        Yaw = yaw;
-        Pitch = pitch;
-        updateCameraVectors();
-    }
-
-    // returns the view matrix calculated using Euler Angles and the LookAt Matrix
-    glm::mat4 GetViewMatrix() const
-    {
-        return glm::lookAt(Position, Position + Front, Up);
-    }
-
-    // processes input received from any keyboard-like input system. Accepts input parameter in the form of camera defined ENUM (to abstract it from windowing systems)
-    void ProcessKeyboard(Camera_Movement direction, float deltaTime)
-    {
-        float velocity = MovementSpeed * deltaTime;
-        if (direction == FORWARD)
-            Position += Front * velocity;
-        if (direction == BACKWARD)
-            Position -= Front * velocity;
-        if (direction == LEFT)
-            Position -= Right * velocity;
-        if (direction == RIGHT)
-            Position += Right * velocity;
-        // WorldUp, not Up: Up tilts with the camera's pitch (look up/down), so
-        // rising with it would drift forward/backward too. WorldUp is always
-        // straight (0,1,0), so UP/DOWN stay purely vertical no matter where
-        // you're looking.
-        if (direction == UP)
-            Position += WorldUp * velocity;
-        if (direction == DOWN)
-            Position -= WorldUp * velocity;
-    }
-
-    // processes input received from a mouse input system. Expects the offset value in both the x and y direction.
-    void ProcessMouseMovement(float xoffset, float yoffset, GLboolean constrainPitch = true)
-    {
-        xoffset *= MouseSensitivity;
-        yoffset *= MouseSensitivity;
-
-        Yaw += xoffset;
-        Pitch += yoffset;
-
-        // make sure that when pitch is out of bounds, screen doesn't get flipped
-        if (constrainPitch)
-        {
-            if (Pitch > 89.0f)
-                Pitch = 89.0f;
-            if (Pitch < -89.0f)
-                Pitch = -89.0f;
-        }
-
-        // update Front, Right and Up Vectors using the updated Euler angles
-        updateCameraVectors();
-    }
-
-    // processes input received from a mouse scroll-wheel event. Only requires input on the vertical wheel-axis
-    void ProcessMouseScroll(float yoffset)
-    {
-        Zoom -= (float)yoffset;
-        if (Zoom < 1.0f)
-            Zoom = 1.0f;
-        if (Zoom > 45.0f)
-            Zoom = 45.0f;
-    }
-
+    glm::vec3 Position{0.0f, 1.7f, 0.0f};
+    glm::vec3 Front{0.0f, 0.0f, -1.0f};
+    glm::vec3 Up{0.0f, 1.0f, 0.0f};
+    glm::vec3 Right{1.0f, 0.0f, 0.0f};
+    glm::vec3 WorldUp{0.0f, 1.0f, 0.0f};
+    glm::mat4 GetViewMatrix() const { return glm::lookAt(Position, Position + Front, Up); }
     glm::mat4 view() const { return GetViewMatrix(); }
+
     glm::mat4 projection(float aspect) const {
-        return glm::perspective(glm::radians(kFovDeg), aspect, 0.05f, 200.0f);
+        float fov = FOV_DEG;
+        if (isNav(m_mode) || m_override)
+            fov = glm::clamp(FOV_DEG + m_fovOffset, 20.0f, 100.0f);
+        return glm::perspective(glm::radians(fov), aspect, 0.05f, 200.0f);
     }
+
     glm::vec3 position() const { return Position; }
     glm::vec3 front() const { return Front; }
-
-    void setMode(CameraMode m) {
+        void setMode(CameraMode m) {
         if (isNav(m_mode)) m_lastNav = m_mode;
         m_mode = m;
     }
@@ -144,69 +41,87 @@ public:
         else                                        m_mode = m_lastNav;
     }
     void frameScene(const AABB& roomBox) { m_room = roomBox; }
-
-    void follow(const Player& p, float) {
-        Yaw = p.yawDeg - 90.0f;
-        Pitch = p.pitchDeg;
-        updateCameraVectors();
-        const glm::vec3 look = Front;
-        const float y = glm::radians(p.yawDeg);
-        const glm::vec3 eye = p.position + glm::vec3(0.0f, 1.7f, 0.0f);
+        void follow(Player& p, float dt) {
+        m_time += dt;
+        m_override = false;
+        p.visible = (m_mode != CameraMode::FirstPerson);
+        Up = WorldUp;
+        const glm::vec3 eye = p.eyePosition();
         const glm::vec3 c = m_room.center(), s = m_room.size();
-        const float t = std::tan(glm::radians(kFovDeg) * 0.5f), aspect = 16.0f / 9.0f;
-        Up = glm::vec3(0.0f, 1.0f, 0.0f);
+        const float t = std::tan(glm::radians(FOV_DEG) * 0.5f);
 
         switch (m_mode) {
         case CameraMode::FirstPerson:
-            Position = eye; Front = look; break;
-        case CameraMode::ThirdPerson: {
-            const glm::vec3 flat(std::sin(y), 0.0f, -std::cos(y));
-            const glm::vec3 right(std::cos(y), 0.0f, std::sin(y));
-            Position = eye - flat * 2.5f + right * 0.5f + glm::vec3(0.0f, 0.3f, 0.0f);
-            Front = glm::normalize(eye + look * 3.0f - Position); break;
-        }
+            Position = eye;
+            Front = p.front();
+            break;
+        case CameraMode::ThirdPerson:
+            Position = eye - p.flatFront() * TP_DISTANCE + p.right() * TP_SHOULDER + WorldUp * TP_HEIGHT;
+            Position.x = glm::clamp(Position.x, m_room.min.x + WALL_GAP, m_room.max.x - WALL_GAP);
+            Position.z = glm::clamp(Position.z, m_room.min.z + WALL_GAP, m_room.max.z - WALL_GAP);
+            Front = glm::normalize(eye + p.front() * 3.0f - Position);
+            break;
         case CameraMode::Top: {
-            const float d = std::max(s.z / (2 * t), s.x / (2 * t * aspect)) * 1.1f;
+            float d = std::max(s.z / (2 * t), s.x / (2 * t * ASPECT)) * MARGIN;
             Position = glm::vec3(c.x, m_room.max.y + d, c.z);
-            Front = glm::vec3(0.0f, -1.0f, 0.0f); Up = glm::vec3(0.0f, 0.0f, -1.0f); break;
+            Front = glm::vec3(0.0f, -1.0f, 0.0f);
+            Up = glm::vec3(0.0f, 0.0f, -1.0f);
+            break;
         }
         case CameraMode::Front: {
-            const float d = std::max(s.y / (2 * t), s.x / (2 * t * aspect)) * 1.1f;
+            float d = std::max(s.y / (2 * t), s.x / (2 * t * ASPECT)) * MARGIN;
             Position = glm::vec3(c.x, c.y, m_room.max.z + d);
-            Front = glm::vec3(0.0f, 0.0f, -1.0f); break;
+            Front = glm::vec3(0.0f, 0.0f, -1.0f);
+            break;
         }
         case CameraMode::Side: {
-            const float d = std::max(s.y / (2 * t), s.z / (2 * t * aspect)) * 1.1f;
+            float d = std::max(s.y / (2 * t), s.z / (2 * t * ASPECT)) * MARGIN;
             Position = glm::vec3(m_room.max.x + d, c.y, c.z);
-            Front = glm::vec3(-1.0f, 0.0f, 0.0f); break;
+            Front = glm::vec3(-1.0f, 0.0f, 0.0f);
+            break;
         }
+        }
+        applyHorrorEffects();
+    }
+        void setPose(const glm::vec3& pos, const glm::vec3& target) {
+        Position = pos;
+        Front = glm::normalize(target - pos);
+        Up = WorldUp;
+        m_override = true;
+        applyHorrorEffects();
+    }
+
+    void setShake(float amplitude, float frequency) { m_shakeAmp = std::max(amplitude, 0.0f); m_shakeFreq = frequency; }
+    void setRoll(float degrees)      { m_rollDeg = degrees; }
+    void setFovOffset(float degrees) { m_fovOffset = degrees; }
+    private:
+    static bool isNav(CameraMode m) { return m == CameraMode::FirstPerson || m == CameraMode::ThirdPerson; }
+
+    void applyHorrorEffects() {
+        if (m_shakeAmp > 0.0f) {
+            glm::vec3 right = glm::normalize(glm::cross(Front, Up));
+            float w = m_time * m_shakeFreq * 6.2832f;
+            Position += right * (std::sin(w) * m_shakeAmp)
+                      + Up    * (std::sin(w * 1.37f + 1.0f) * m_shakeAmp);
+        }
+        if (m_rollDeg != 0.0f) {
+            glm::mat4 r = glm::rotate(glm::mat4(1.0f), glm::radians(m_rollDeg), Front);
+            Up = glm::vec3(r * glm::vec4(Up, 0.0f));
         }
         Right = glm::normalize(glm::cross(Front, Up));
     }
-
-    void setShake(float, float) {}
-    void setRoll(float) {}
-    void setFovOffset(float) {}
-
-private:
-    static bool isNav(CameraMode m) { return m == CameraMode::FirstPerson || m == CameraMode::ThirdPerson; }
-    static constexpr float kFovDeg = 60.0f;
+        static constexpr float FOV_DEG     = 60.0f;
+    static constexpr float ASPECT      = 16.0f / 9.0f;
+    static constexpr float TP_DISTANCE = 2.2f;
+    static constexpr float TP_SHOULDER = 0.45f;
+    static constexpr float TP_HEIGHT   = 0.25f;
+    static constexpr float WALL_GAP    = 0.2f;
+    static constexpr float MARGIN      = 1.1f;
 
     CameraMode m_mode = CameraMode::FirstPerson, m_lastNav = CameraMode::FirstPerson;
-    AABB m_room;
-
-    // calculates the front vector from the Camera's (updated) Euler Angles
-    void updateCameraVectors()
-    {
-        // calculate the new Front vector
-        glm::vec3 front;
-        front.x = cos(glm::radians(Yaw)) * cos(glm::radians(Pitch));
-        front.y = sin(glm::radians(Pitch));
-        front.z = sin(glm::radians(Yaw)) * cos(glm::radians(Pitch));
-        Front = glm::normalize(front);
-        // also re-calculate the Right and Up vector
-        Right = glm::normalize(glm::cross(Front, WorldUp));  // normalize the vectors, because their length gets closer to 0 the more you look up or down which results in slower movement.
-        Up = glm::normalize(glm::cross(Right, Front));
-    }
+    AABB  m_room;
+    bool  m_override = false;
+    float m_time = 0.0f, m_shakeAmp = 0.0f, m_shakeFreq = 0.0f;
+    float m_rollDeg = 0.0f, m_fovOffset = 0.0f;
 };
 #endif
