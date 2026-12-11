@@ -35,12 +35,14 @@ bool SceneManager::switchTo(int index, GameContext& ctx) {
 
 void SceneManager::enter(GameContext& ctx) {
     Scene& s = current();
+
     if (ctx.player) {
         ctx.player->position = s.spawnPos;
         ctx.player->yawDeg = s.spawnYawDeg;
         ctx.player->pitchDeg = 0.0f;
     }
     if (ctx.camera) ctx.camera->frameScene(s.roomBox);
+
     s.onEnter(ctx);
     std::cout << "[SceneManager] entered " << s.name() << std::endl;
 }

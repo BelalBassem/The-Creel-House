@@ -8,21 +8,22 @@
 #include "app/LivingScene.h"
 
 #include <algorithm>
-#include <cstdio>
 #include <filesystem>
-#include <fstream>
 #include <iostream>
-#include <vector>
 
-namespace {
-constexpr int kStartWidth = 1280, kStartHeight = 720;
+const int SCR_WIDTH = 1280;
+const int SCR_HEIGHT = 720;
 
-void glfwError(int code, const char* msg) { std::cerr << "[GLFW] error " << code << ": " << msg << std::endl; }
+void glfwErrorCallback(int code, const char *msg)
+{
+    std::cerr << "[GLFW] error " << code << ": " << msg << std::endl;
 }
 
-bool Game::init() {
-    glfwSetErrorCallback(glfwError);
-    if (!glfwInit()) return false;
+bool Game::init()
+{
+    glfwSetErrorCallback(glfwErrorCallback);
+    if (!glfwInit())
+        return false;
 
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 1);
@@ -30,14 +31,17 @@ bool Game::init() {
     glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE);
     glfwWindowHint(GLFW_SAMPLES, 4);
 
-    m_window = glfwCreateWindow(kStartWidth, kStartHeight, "Haunted House", nullptr, nullptr);
-    if (!m_window) {
+    m_window = glfwCreateWindow(SCR_WIDTH, SCR_HEIGHT, "Haunted House", nullptr, nullptr);
+    if (!m_window)
+    {
         std::cerr << "[Game] could not create an OpenGL 4.1 window" << std::endl;
         return false;
     }
     glfwMakeContextCurrent(m_window);
     glfwSwapInterval(1);
-    if (!gladLoadGLLoader(reinterpret_cast<GLADloadproc>(glfwGetProcAddress))) {
+
+    if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress))
+    {
         std::cerr << "[Game] GLAD failed to load OpenGL" << std::endl;
         return false;
     }
@@ -51,14 +55,17 @@ bool Game::init() {
     glfwSetMouseButtonCallback(m_window, mouseCallback);
 
     m_basic = std::make_unique<Shader>("shaders/basic.vert", "shaders/basic.frag");
-    if (!m_basic->valid()) return false;
+    if (!m_basic->valid())
+        return false;
     m_sceneShader = m_basic.get();
-    const char* litV = "shaders/lit.vert";
-    const char* litF = "shaders/lit.frag";
-    if (std::filesystem::exists(litV) && std::filesystem::exists(litF)) {
-        m_lit = std::make_unique<Shader>(litV, litF);
-        if (m_lit->valid()) m_sceneShader = m_lit.get();
-        else std::cerr << "[Game] lit shader failed, falling back to basic" << std::endl;
+
+    if (std::filesystem::exists("shaders/lit.vert") && std::filesystem::exists("shaders/lit.frag"))
+    {
+        m_lit = std::make_unique<Shader>("shaders/lit.vert", "shaders/lit.frag");
+        if (m_lit->valid())
+            m_sceneShader = m_lit.get();
+        else
+            std::cerr << "[Game] lit shader failed, falling back to basic" << std::endl;
     }
     std::cout << "[Game] scene shader: " << (m_sceneShader == m_lit.get() ? "lit" : "basic") << std::endl;
 
@@ -73,11 +80,13 @@ bool Game::init() {
     m_scenes.add(std::make_unique<LivingScene>());
     m_scenes.add(std::make_unique<AtticScene>());
     m_scenes.start(m_ctx);
-    if (m_ctx.audio) m_ctx.audio->loop("ambience", true);
+    if (m_ctx.audio)
+        m_ctx.audio->loop("ambience", true);
     return true;
 }
 
-Game::~Game() {
+Game::~Game()
+{
     m_scenes.clear();
     m_hud.reset();
     m_interaction.reset();
@@ -85,95 +94,36 @@ Game::~Game() {
     m_camera.reset();
     m_lit.reset();
     m_basic.reset();
-    if (m_window) glfwDestroyWindow(m_window);
+    if (m_window)
+        glfwDestroyWindow(m_window);
     glfwTerminate();
 }
 
-void Game::run() {
-    double last = glfwGetTime();
-    while (!glfwWindowShouldClose(m_window)) {
-        const double now = glfwGetTime();
-        const float dt = std::min(static_cast<float>(now - last), 0.1f);
-        last = now;
-        m_ctx.time = static_cast<float>(now);
+void Game::run()
+{
+    double lastFrame = glfwGetTime();
+
+    while (!glfwWindowShouldClose(m_window))
+    {
+        double currentFrame = glfwGetTime();
+        float deltaTime = std::min((float)(currentFrame - lastFrame), 0.1f);
+        lastFrame = currentFrame;
+        m_ctx.time = (float)currentFrame;
 
         glfwPollEvents();
-        frame(dt);
+        frame(deltaTime);
         render();
         glfwSwapBuffers(m_window);
     }
 }
 
-void Game::saveFrame(const std::string& path) {
-    int w = 0, h = 0;
-    glfwGetFramebufferSize(m_window, &w, &h);
-    std::vector<unsigned char> px(static_cast<size_t>(w) * h * 3);
-    glPixelStorei(GL_PACK_ALIGNMENT, 1);
-    glReadBuffer(GL_BACK);
-    glReadPixels(0, 0, w, h, GL_RGB, GL_UNSIGNED_BYTE, px.data());
-    std::ofstream f(path, std::ios::binary);
-    f << "P6\n" << w << " " << h << "\n255\n";
-    for (int y = h - 1; y >= 0; --y) f.write(reinterpret_cast<const char*>(&px[static_cast<size_t>(y) * w * 3]), w * 3);
-    std::cout << "[SelfTest] saved " << path << std::endl;
-}
+void Game::frame(float dt)
+{
+    Scene &scene = m_scenes.current();
 
-void Game::runSelfTest(const std::string& dir) {
-    std::filesystem::create_directories(dir);
-    int shot = 0;
-    auto step = [&](const std::string& name, int frames) {
-        for (int i = 0; i < frames; ++i) {
-            m_ctx.time += 1.0f / 60.0f;
-            glfwPollEvents();
-            frame(1.0f / 60.0f);
-            render();
-            if (i + 1 < frames) glfwSwapBuffers(m_window);
-        }
-        char prefix[8];
-        std::snprintf(prefix, sizeof(prefix), "%02d_", ++shot);
-        saveFrame(dir + "/" + prefix + name + ".ppm");
-        glfwSwapBuffers(m_window);
-    };
-    auto clickButton = [&](Hud::Button b) {
-        int winW = 0, winH = 0;
-        glfwGetWindowSize(m_window, &winW, &winH);
-        for (int x = winW - 1; x >= 0; --x)
-            if (m_hud->buttonAt(x, 33, winW, winH) == b) { onClick(x - 5, 33); return; }
-    };
+    if (!m_interaction->busy())
+        m_player->processInput(m_window, dt, scene.walkArea);
 
-    step("spawn_first_person", 5);
-    if (!m_scenes.current().interactables.empty()) {
-        Interactable* it = m_scenes.current().interactables[0];
-        m_player->position = it->current.position + glm::vec3(0.0f, 0.0f, 1.8f);
-        m_player->yawDeg = 0.0f;
-        m_player->pitchDeg = -20.0f;
-    }
-    step("press_e_prompt", 5);
-    onKey(GLFW_KEY_E);
-    step("interacting", 70);
-    step("interaction_done", 150);
-    onKey(GLFW_KEY_F4);
-    step("third_person", 5);
-    onKey(GLFW_KEY_F1);
-    step("top_view", 5);
-    clickButton(Hud::Front);
-    step("front_view_clicked", 5);
-    onKey(GLFW_KEY_F3);
-    step("side_view", 5);
-    clickButton(Hud::Perspective);
-    step("back_to_navigation_clicked", 5);
-    onKey(GLFW_KEY_H);
-    step("horror_on", 60);
-    onKey(GLFW_KEY_L);
-    onKey(GLFW_KEY_2);
-    step("scene_2", 5);
-    onKey(GLFW_KEY_1);
-    step("back_to_scene_1", 5);
-}
-
-void Game::frame(float dt) {
-    Scene& scene = m_scenes.current();
-
-    if (!m_interaction->busy()) m_player->processInput(m_window, dt, scene.walkArea);
     m_camera->follow(*m_player, dt);
     m_interaction->update(dt, *m_camera);
     scene.update(dt, m_ctx);
@@ -183,98 +133,98 @@ void Game::frame(float dt) {
     scene.lights.update(dt);
 }
 
-void Game::render() {
+void Game::render()
+{
     int fbW = 0, fbH = 0, winW = 0, winH = 0;
     glfwGetFramebufferSize(m_window, &fbW, &fbH);
     glfwGetWindowSize(m_window, &winW, &winH);
-    if (fbW == 0 || fbH == 0) return;
+    if (fbW == 0 || fbH == 0)
+        return;
 
     glViewport(0, 0, fbW, fbH);
     glClearColor(0.015f, 0.015f, 0.03f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-    Scene& scene = m_scenes.current();
-    const Shader& lit = *m_sceneShader;
-    lit.use();
-    lit.setMat4("u_View", m_camera->view());
-    lit.setMat4("u_Projection", m_camera->projection(static_cast<float>(fbW) / fbH));
-    lit.setVec3("u_ViewPos", m_camera->position());
-    lit.setVec3("u_Tint", glm::vec3(1.0f));
-    lit.setVec3("u_Emissive", glm::vec3(0.0f));
-    scene.lights.upload(lit);
-    scene.draw(lit);
-    m_player->draw(lit);
+    Scene &scene = m_scenes.current();
+    const Shader &shader = *m_sceneShader;
+    shader.use();
+    shader.setMat4("u_View", m_camera->view());
+    shader.setMat4("u_Projection", m_camera->projection((float)fbW / fbH));
+    shader.setVec3("u_ViewPos", m_camera->position());
+    shader.setVec3("u_Tint", glm::vec3(1.0f));
+    shader.setVec3("u_Emissive", glm::vec3(0.0f));
+    scene.lights.upload(shader);
+    scene.draw(shader);
+    m_player->draw(shader);
 
     HudState hud;
     hud.sceneName = scene.name();
     hud.mode = m_camera->mode();
     hud.horror = m_ctx.horror;
     hud.busy = m_interaction->busy();
-    if (Interactable* near = m_interaction->nearby(*m_player, scene))
-        hud.prompt = "Press E to inspect " + near->name;
+    if (Interactable *nearby = m_interaction->nearby(*m_player, scene))
+        hud.prompt = "Press E to inspect " + nearby->name;
     m_hud->draw(winW, winH, hud);
 }
 
-void Game::keyCallback(GLFWwindow* w, int key, int, int action, int) {
-    if (action != GLFW_PRESS) return;
-    static_cast<Game*>(glfwGetWindowUserPointer(w))->onKey(key);
+void Game::keyCallback(GLFWwindow *w, int key, int, int action, int)
+{
+    if (action == GLFW_PRESS)
+        ((Game *)glfwGetWindowUserPointer(w))->onKey(key);
 }
 
-void Game::mouseCallback(GLFWwindow* w, int button, int action, int) {
-    if (button != GLFW_MOUSE_BUTTON_LEFT || action != GLFW_PRESS) return;
+void Game::mouseCallback(GLFWwindow *w, int button, int action, int)
+{
+    if (button != GLFW_MOUSE_BUTTON_LEFT || action != GLFW_PRESS)
+        return;
     double x = 0, y = 0;
     glfwGetCursorPos(w, &x, &y);
-    static_cast<Game*>(glfwGetWindowUserPointer(w))->onClick(x, y);
+    ((Game *)glfwGetWindowUserPointer(w))->onClick(x, y);
 }
 
-void Game::onKey(int key) {
-    Scene& scene = m_scenes.current();
-    switch (key) {
+void Game::onKey(int key)
+{
+    Scene &scene = m_scenes.current();
+    switch (key)
+    {
     case GLFW_KEY_ESCAPE: glfwSetWindowShouldClose(m_window, GLFW_TRUE); break;
-    case GLFW_KEY_1:      switchScene(0); break;
-    case GLFW_KEY_2:      switchScene(1); break;
-    case GLFW_KEY_E:
-        if (!m_interaction->busy()) m_interaction->tryInteract(*m_player, *m_camera, scene);
-        break;
+    case GLFW_KEY_1:      m_scenes.switchTo(0, m_ctx); break;
+    case GLFW_KEY_2:      m_scenes.switchTo(1, m_ctx); break;
     case GLFW_KEY_F1:     setView(CameraMode::Top); break;
     case GLFW_KEY_F2:     setView(CameraMode::Front); break;
     case GLFW_KEY_F3:     setView(CameraMode::Side); break;
-    case GLFW_KEY_F4:     togglePerspective(); break;
-    case GLFW_KEY_H:      toggleHorror(); break;
     case GLFW_KEY_L:      scene.lights.cycleIntensity(); break;
-    default: break;
+    case GLFW_KEY_E:
+        if (!m_interaction->busy())
+            m_interaction->tryInteract(*m_player, *m_camera, scene);
+        break;
+    case GLFW_KEY_F4:
+        m_camera->togglePerspective();
+        if (m_ctx.audio)
+            m_ctx.audio->play("view_change");
+        break;
+    case GLFW_KEY_H:
+        m_ctx.horror = !m_ctx.horror;
+        scene.setHorror(m_ctx.horror, m_ctx);
+        break;
     }
 }
 
-void Game::onClick(double x, double y) {
+void Game::onClick(double x, double y)
+{
     int winW = 0, winH = 0;
     glfwGetWindowSize(m_window, &winW, &winH);
-    switch (m_hud->buttonAt(x, y, winW, winH)) {
-    case Hud::Top:         setView(CameraMode::Top); break;
-    case Hud::Front:       setView(CameraMode::Front); break;
-    case Hud::Side:        setView(CameraMode::Side); break;
-    case Hud::Perspective: togglePerspective(); break;
-    case Hud::None:        break;
-    }
+    Hud::Button button = m_hud->buttonAt(x, y, winW, winH);
+    if (button != Hud::None)
+        onKey(GLFW_KEY_F1 + button);
 }
 
-void Game::setView(CameraMode m) {
-    if (m_camera->mode() == m) return;
+void Game::setView(CameraMode m)
+{
+    if (m_camera->mode() == m)
+        return;
     m_camera->frameScene(m_scenes.current().roomBox);
     m_camera->setMode(m);
-    if (m_ctx.audio) m_ctx.audio->play("view_change");
-}
-
-void Game::togglePerspective() {
-    m_camera->togglePerspective();
-    if (m_ctx.audio) m_ctx.audio->play("view_change");
-}
-
-void Game::switchScene(int index) {
-    m_scenes.switchTo(index, m_ctx);
-}
-
-void Game::toggleHorror() {
-    m_ctx.horror = !m_ctx.horror;
-    m_scenes.current().setHorror(m_ctx.horror, m_ctx);
+    if (m_ctx.audio)
+        m_ctx.audio->play("view_change");
 }

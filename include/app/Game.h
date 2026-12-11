@@ -15,21 +15,16 @@ public:
     void run();
     ~Game();
 
-    void runSelfTest(const std::string& dir);
-
 private:
-    void saveFrame(const std::string& path);
     void frame(float dt);
     void render();
-    void onKey(int key);
-    void onClick(double x, double y);
-    void setView(CameraMode m);
-    void togglePerspective();
-    void switchScene(int index);
-    void toggleHorror();
 
     static void keyCallback(GLFWwindow* w, int key, int scancode, int action, int mods);
     static void mouseCallback(GLFWwindow* w, int button, int action, int mods);
+    void onKey(int key);
+    void onClick(double x, double y);
+
+    void setView(CameraMode m);
 
     GLFWwindow* m_window = nullptr;
 

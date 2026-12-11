@@ -21,10 +21,9 @@
 
 inline unsigned int TextureFromFile(const std::string& path);
 
-// Model: runs Assimp on a file (.obj, .fbx, .gltf, .dae, ...), walks the scene's node tree, and turns every piece of geometry it finds into a Mesh.
 class Model {
 public:
-    std::vector<Texture> textures_loaded; // cache: don't load the same file twice
+    std::vector<Texture> textures_loaded;
     std::vector<Mesh>    meshes;
     std::string directory;
 
@@ -44,9 +43,6 @@ public:
             glDeleteTextures(1, &texture.id);
         if (whiteTexture) glDeleteTextures(1, &whiteTexture);
     }
-
-    bool loaded() const { return !meshes.empty(); }
-    size_t triangleCount() const { return triangles; }
 
     void Draw(const Shader& shader, const glm::mat4& transform,
               glm::vec3 tint = glm::vec3(1.0f), glm::vec3 emissive = glm::vec3(0.0f)) const
@@ -80,8 +76,10 @@ private:
             std::cerr << "[Model] FAILED to load " << path << ": " << importer.GetErrorString() << std::endl;
             return;
         }
+
         const size_t slash = path.find_last_of("/\\");
         directory = slash == std::string::npos ? "./" : path.substr(0, slash + 1);
+
         minBounds = glm::vec3(std::numeric_limits<float>::max());
         maxBounds = -minBounds;
         processNode(scene->mRootNode, scene);
@@ -96,7 +94,6 @@ private:
                   << meshes.size() << " part(s), " << textures_loaded.size() << " texture(s)" << std::endl;
     }
 
-    // Collect the meshes after Assimp has applied their node transforms.
     void processNode(aiNode* node, const aiScene* scene)
     {
         for (unsigned int i = 0; i < node->mNumMeshes; i++)
@@ -108,8 +105,6 @@ private:
             processNode(node->mChildren[i], scene);
     }
 
-    // Converts one aiMesh (Assimp's format) into our own Vertex/index/Texture
-    // vectors, which is what our Mesh class (and our VAO layout) expects.
     void processMesh(const aiMesh* mesh, const aiScene* scene)
     {
         std::vector<Vertex> vertices;
@@ -126,8 +121,6 @@ private:
             else
                 vertex.Normal = glm::vec3(0.0f, 1.0f, 0.0f);
 
-            // Assimp supports up to 8 sets of texture coordinates per vertex;
-            // we only ever use the first set (mTextureCoords[0]).
             if (mesh->mTextureCoords[0])
                 vertex.TexCoords = glm::vec2(mesh->mTextureCoords[0][i].x, mesh->mTextureCoords[0][i].y);
             else
@@ -206,7 +199,6 @@ private:
     }
 };
 
-// Loads an image file from disk into a new OpenGL texture and returns its ID.
 inline unsigned int TextureFromFile(const std::string& path)
 {
     int width, height, channels;

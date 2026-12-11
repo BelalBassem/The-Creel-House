@@ -1,11 +1,9 @@
-#include <string>
 #include "app/Game.h"
 
-int main(int argc, char** argv) {
+int main() {
     Game game;
-    if (!game.init()){
+    if (!game.init())
         return 1;
-    }
     game.run();
     return 0;
 }

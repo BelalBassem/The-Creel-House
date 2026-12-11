@@ -11,24 +11,17 @@
 
 #include "shader.h"
 
-// One vertex: position + normal (for lighting later) + texture coordinates.
-// This struct's layout IS the vertex layout the GPU reads, so its field
-// order must match the glVertexAttribPointer calls in setupMesh() below.
 struct Vertex {
     glm::vec3 Position;
     glm::vec3 Normal;
     glm::vec2 TexCoords;
 };
 
-// One loaded texture. `path` is kept so Model can recognize "we already
-// loaded this exact file" and reuse it instead of loading it twice.
 struct Texture {
     unsigned int id;
     std::string path;
 };
 
-// A Mesh is one drawable piece of a model: its own vertices, indices, and
-// the textures that go with it. A Model is just a collection of these.
 class Mesh {
 public:
     std::vector<Vertex>       vertices;
@@ -84,16 +77,13 @@ private:
         glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
         glBufferData(GL_ELEMENT_ARRAY_BUFFER, indices.size() * sizeof(unsigned int), indices.data(), GL_STATIC_DRAW);
 
-        // Because Vertex is a plain struct of 3 fields in order, we can use
-        // offsetof() to find where each field starts, instead of hand-counting
-        // byte offsets the way your earlier triangle/robotic-arm code did.
-        glEnableVertexAttribArray(0); // position
+        glEnableVertexAttribArray(0);
         glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, Position));
 
-        glEnableVertexAttribArray(1); // normal
+        glEnableVertexAttribArray(1);
         glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, Normal));
 
-        glEnableVertexAttribArray(2); // texture coordinates
+        glEnableVertexAttribArray(2);
         glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, TexCoords));
 
         glBindVertexArray(0);
