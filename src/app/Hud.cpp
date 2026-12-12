@@ -48,7 +48,6 @@ GLuint compileShader(GLenum type, const char* source)
     {
         char log[1024];
         glGetShaderInfoLog(shader, sizeof(log), nullptr, log);
-        std::cerr << "[Hud] Shader compilation failed: " << log << std::endl;
         glDeleteShader(shader);
         return 0;
     }
