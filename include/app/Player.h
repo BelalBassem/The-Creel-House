@@ -3,6 +3,7 @@
 #include <glm/glm.hpp>
 #include "app/GL.h"
 #include "app/AABB.h"
+#include <vector>
 
 class Model;
 class Shader;
@@ -29,4 +30,8 @@ public:
 private:
     std::unique_ptr<Model> m_model;
     bool m_wasBlocked = false;
+        std::vector<std::unique_ptr<Model>> m_walkFrames;   
+    bool  m_moving = false;                             
+    float m_walkTime = 0.0f;
+
 };
