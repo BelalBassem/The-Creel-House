@@ -14,7 +14,10 @@ const float PLAYER_HEIGHT    = 1.8f;
 const float MODEL_YAW_OFFSET = 180.0f;
 const float MODEL_STAND_UP   = 90.0f;
 const float WALK_FPS        = 7.75f;  
-const int   MAX_WALK_FRAMES = 16;      
+const int   MAX_WALK_FRAMES = 16;  
+const float BODY_RADIUS     = 0.3f; 
+const float LOW_OBSTACLE    = 0.15f;
+const float HIGH_OBSTACLE   = 2.0f;    
 const char* MODEL_PATH       = "assets/player/player.obj";
 }
 void Player::load() {
@@ -54,6 +57,33 @@ glm::vec3 Player::right() const {
 glm::vec3 Player::eyePosition() const {
     return position + glm::vec3(0.0, EYE_HEIGHT, 0.0);
 }
+void Player::setObstacles(const AABB& forWalkArea, const std::vector<AABB>& boxes) {
+    obstacleArea = forWalkArea;
+    obstacles = boxes;
+}
+
+AABB Player::boxOf(const Model& model, const glm::mat4& matrix) {
+    AABB box{glm::vec3(1e9f), glm::vec3(-1e9f)};
+    for (int i = 0; i < 8; ++i) {
+        glm::vec3 corner((i & 1) ? model.maxBounds.x : model.minBounds.x,
+                         (i & 2) ? model.maxBounds.y : model.minBounds.y,
+                         (i & 4) ? model.maxBounds.z : model.minBounds.z);
+        glm::vec3 world = glm::vec3(matrix * glm::vec4(corner, 1.0f));
+        box.min = glm::min(box.min, world);
+        box.max = glm::max(box.max, world);
+    }
+    return box;
+}
+
+bool Player::blockedAt(const glm::vec3& p) const {
+    for (const AABB& b : obstacles) {
+        if (b.max.y < LOW_OBSTACLE || b.min.y > HIGH_OBSTACLE) continue;
+        if (p.x > b.min.x - BODY_RADIUS && p.x < b.max.x + BODY_RADIUS &&
+            p.z > b.min.z - BODY_RADIUS && p.z < b.max.z + BODY_RADIUS)
+            return true;
+    }
+    return false;
+}
 void Player::processInput(GLFWwindow* w, float dt, const AABB& walkArea) {
     float turn = ARROW_TURN_SPEED * dt;
     if (glfwGetKey(w, GLFW_KEY_LEFT)  == GLFW_PRESS) yawDeg   -= turn;
@@ -67,9 +97,16 @@ void Player::processInput(GLFWwindow* w, float dt, const AABB& walkArea) {
     if (glfwGetKey(w, GLFW_KEY_S) == GLFW_PRESS) move -= flatFront();
     if (glfwGetKey(w, GLFW_KEY_D) == GLFW_PRESS) move += right();
     if (glfwGetKey(w, GLFW_KEY_A) == GLFW_PRESS) move -= right();
-    if (glm::length(move) > 0.0)
-        position += glm::normalize(move) * (MOVE_SPEED * dt);
-
+    if (glm::length(move) > 0.0f) {
+        glm::vec3 step = glm::normalize(move) * (MOVE_SPEED * dt);
+        bool sameRoom = (walkArea.min == obstacleArea.min && walkArea.max == obstacleArea.max);
+        if (!sameRoom || blockedAt(position)) {
+            position += step;
+        } else {
+            if (!blockedAt(position + glm::vec3(step.x, 0.0f, 0.0f))) position.x += step.x;
+            if (!blockedAt(position + glm::vec3(0.0f, 0.0f, step.z))) position.z += step.z;
+        }
+    }
     moving = glm::length(move) > 0.0f;
     if (moving) walkTime += dt;
     else          walkTime = 0.0f;
