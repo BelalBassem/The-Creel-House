@@ -116,7 +116,8 @@ void LivingScene::update(float dt, GameContext& context) {
         lights.spot.direction = context.camera->front();
     }
 
-    if (!horror) return;
+    if (!horror)
+        return;
 
     horrorTime += dt;
 
@@ -138,11 +139,16 @@ void LivingScene::draw(const Shader& lit) {
     glm::mat4 identity(1.0);
 
     floor.Draw(lit, identity);
-    if (camPos.z > roomBox.min.z) wallBack.Draw(lit, identity);
-    if (camPos.z < roomBox.max.z) wallFront.Draw(lit, identity);
-    if (camPos.x > roomBox.min.x) wallLeft.Draw(lit, identity);
-    if (camPos.x < roomBox.max.x) wallRight.Draw(lit, identity);
-    if (camPos.y < roomBox.max.y) ceiling.Draw(lit, identity);
+    if (camPos.z > roomBox.min.z)
+        wallBack.Draw(lit, identity);
+    if (camPos.z < roomBox.max.z)
+        wallFront.Draw(lit, identity);
+    if (camPos.x > roomBox.min.x)
+        wallLeft.Draw(lit, identity);
+    if (camPos.x < roomBox.max.x)
+        wallRight.Draw(lit, identity);
+    if (camPos.y < roomBox.max.y)
+        ceiling.Draw(lit, identity);
 
     sofaModel.Draw(lit, sofaTransform.matrix());
     tableModel.Draw(lit, tableTransform.matrix());

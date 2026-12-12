@@ -5,6 +5,9 @@
 
 void AtticScene::load() {
     room.load("assets/attic/silent_hill_attic/silent_hill_attic_clean.obj");
+    roomTop.load("assets/attic/silent_hill_attic/silent_hill_attic_top.obj");
+    roomFront.load("assets/attic/silent_hill_attic/silent_hill_attic_front.obj");
+    roomSide.load("assets/attic/silent_hill_attic/silent_hill_attic_side.obj");
     fanStand.load("assets/attic/floor_fan/floor_fan.obj");
     fanHead.load("assets/attic/floor_fan/floor_fan_head.obj");
     bookShelf.load("assets/attic/old_bookshelf/old_bookshelf.obj");
@@ -100,8 +103,15 @@ void AtticScene::load() {
     lights.spot.outerDeg = 28.0;
 }
 
-void AtticScene::draw(const Shader& lit) {
-    room.Draw(lit, roomTransform.matrix());
+void AtticScene::draw(const Shader& lit, CameraMode mode) {
+    if (mode == CameraMode::Top)
+    roomTop.Draw(lit, roomTransform.matrix());
+    else if (mode == CameraMode::Front)
+        roomFront.Draw(lit, roomTransform.matrix());
+    else if (mode == CameraMode::Side)
+        roomSide.Draw(lit, roomTransform.matrix());
+    else
+        room.Draw(lit, roomTransform.matrix());
     fireplace.Draw(lit, fireplaceTransform.matrix());
     fanStand.Draw(lit, fanStandTransform.matrix());
     fanHeadInteraction.draw(lit);
@@ -165,6 +175,9 @@ void AtticScene::setHorror(bool value, GameContext& context) {
 void AtticScene::clear() {
     interactables.clear();
     room.clear();
+    roomTop.clear();
+    roomFront.clear();
+    roomSide.clear();
     fanStand.clear();
     fanHead.clear();
     bookShelf.clear();

@@ -54,7 +54,11 @@ public:
     {
         shader.setInt("u_Diffuse", 0);
         glActiveTexture(GL_TEXTURE0);
-        glBindTexture(GL_TEXTURE_2D, textures.empty() ? 0 : textures.front().id);
+        if (textures.empty()) {
+            glBindTexture(GL_TEXTURE_2D, 0);
+        } else {
+            glBindTexture(GL_TEXTURE_2D, textures.front().id);
+        }
         glBindVertexArray(VAO);
         glDrawElements(GL_TRIANGLES, (unsigned int)indices.size(), GL_UNSIGNED_INT, 0);
         glBindVertexArray(0);

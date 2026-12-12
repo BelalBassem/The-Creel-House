@@ -1,7 +1,7 @@
 #pragma once
 #include "app/LivingScene.h"
 #include "app/AtticScene.h"
-
+#include "camera.h"
 class SceneManager {
 public:
     void start(GameContext& context);
@@ -9,7 +9,7 @@ public:
     void clear();
 
     void update(float dt, GameContext& context);
-    void draw(const Shader& lit);
+    void draw(const Shader& lit, CameraMode mode);
     void setHorror(bool on, GameContext& context);
     const char* name() const;
     const AABB& getWalkArea() const;

@@ -8,7 +8,9 @@ if(NOT MINGW)
     find_package(assimp CONFIG QUIET)
 endif()
 if(NOT TARGET assimp::assimp)
+    message(STATUS "Assimp library not found; using cached source or downloading it (first build needs internet access)")
     include(FetchContent)
+    set(FETCHCONTENT_QUIET OFF)
     if(POLICY CMP0135)
         cmake_policy(SET CMP0135 NEW)
     endif()
@@ -23,6 +25,8 @@ if(NOT TARGET assimp::assimp)
     FetchContent_Declare(assimp
         URL https://codeload.github.com/assimp/assimp/tar.gz/refs/tags/v6.0.6
         URL_HASH SHA256=5f7ed412b76575621df0525a762b31da5874afff352b3a890c6308db4ac7204c
+        TIMEOUT 300
+        INACTIVITY_TIMEOUT 30
     )
     FetchContent_MakeAvailable(assimp)
     target_compile_options(assimp PRIVATE

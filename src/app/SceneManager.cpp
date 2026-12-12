@@ -2,20 +2,16 @@
 #include "app/Audio.h"
 #include "camera.h"
 #include "app/Player.h"
-
 #include <iostream>
 
 void SceneManager::start(GameContext& context) {
-    std::cout << "[SceneManager] loading " << living.name() << std::endl;
     living.load();
-    std::cout << "[SceneManager] loading " << attic.name() << std::endl;
     attic.load();
     currentIndex = 0;
     enter(context);
 }
 
 void SceneManager::clear() {
-    // Release the models while the OpenGL context is still available.
     living.clear();
     attic.clear();
 }
@@ -27,11 +23,11 @@ void SceneManager::update(float dt, GameContext& context) {
         attic.update(dt, context);
 }
 
-void SceneManager::draw(const Shader& lit) {
+void SceneManager::draw(const Shader& lit, CameraMode camera) {
     if (currentIndex == 0)
         living.draw(lit);
     else
-        attic.draw(lit);
+        attic.draw(lit, camera);
 }
 
 void SceneManager::setHorror(bool on, GameContext& context) {
@@ -72,21 +68,30 @@ const std::vector<Interactable*>& SceneManager::getInteractables() const {
 }
 
 bool SceneManager::switchTo(int index, GameContext& context) {
-    if (index < 0 || index >= 2 || index == currentIndex) return false;
+    if (index < 0 || index >= 2 || index == currentIndex)
+        return false;
 
     if (context.horror) {
         setHorror(false, context);
         context.horror = false;
     }
     if (context.audio) {
-        context.audio->loop(currentIndex == 0 ? "living_background" : "attic_background", false);
+        if (currentIndex == 0) {
+            context.audio->loop("living_background", false);
+        } else {
+            context.audio->loop("attic_background", false);
+        }
     }
 
     currentIndex = index;
     enter(context);
 
     if (context.audio) {
-        context.audio->play(currentIndex == 0 ? "scene_1" : "scene2");
+        if (currentIndex == 0) {
+            context.audio->play("scene_1");
+        } else {
+            context.audio->play("scene2");
+        }
     }
     return true;
 }
@@ -102,9 +107,13 @@ void SceneManager::enter(GameContext& context) {
         }
         context.player->pitchDeg = 0.0;
     }
-    if (context.camera) context.camera->frameScene(getRoomBox());
+    if (context.camera) 
+        context.camera->frameScene(getRoomBox());
     if (context.audio) {
-        context.audio->loop(currentIndex == 0 ? "living_background" : "attic_background", true);
+        if (currentIndex == 0) {
+            context.audio->loop("living_background", true);
+        } else {
+            context.audio->loop("attic_background", true);
+        }
     }
-    std::cout << "[SceneManager] entered " << name() << std::endl;
 }

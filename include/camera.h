@@ -31,14 +31,18 @@ public:
     glm::vec3 position() const { return Position; }
     glm::vec3 front() const { return Front; }
         void setMode(CameraMode m) {
-        if (isNav(cameraMode)) lastNav = cameraMode;
+        if (isNav(cameraMode))
+            lastNav = cameraMode;
         cameraMode = m;
     }
     CameraMode mode() const { return cameraMode; }
     void togglePerspective() {
-        if (cameraMode == CameraMode::FirstPerson)      cameraMode = CameraMode::ThirdPerson;
-        else if (cameraMode == CameraMode::ThirdPerson) cameraMode = CameraMode::FirstPerson;
-        else                                        cameraMode = lastNav;
+        if (cameraMode == CameraMode::FirstPerson)
+            cameraMode = CameraMode::ThirdPerson;
+        else if (cameraMode == CameraMode::ThirdPerson)
+            cameraMode = CameraMode::FirstPerson;
+        else
+            cameraMode = lastNav;
     }
     void frameScene(const AABB& roomBox) { room = roomBox; }
         void follow(Player& p, float dt) {

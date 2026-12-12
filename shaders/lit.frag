@@ -60,12 +60,14 @@ vec3 CalcSpotLight(SpotLight light, vec3 normal, vec3 fragPos, vec3 viewDir, vec
 void main()
 {
     vec4 tex = texture(u_Diffuse, TexCoords);
-    if (tex.a < 0.1) discard;
+    if (tex.a < 0.1)
+        discard;
     vec3 texColor = tex.rgb * u_Tint;
 
     vec3 norm = normalize(Normal);
     vec3 viewDir = normalize(u_ViewPos - FragPos);
-    if (dot(norm, viewDir) < 0.0) norm = -norm;
+    if (dot(norm, viewDir) < 0.0)
+        norm = -norm;
 
     vec3 result = CalcDirLight(dirLight, norm, viewDir, texColor);
     for (int i = 0; i < numPointLights; i++)

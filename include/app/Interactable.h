@@ -20,7 +20,7 @@ public:
     glm::vec3 cameraNormal = {0,0,0};
     float duration = 3.0;
 
-    virtual void animate(float t, float dt) = 0;
+    virtual void animate(float t) = 0;
     virtual void reset(){ 
         current = base; 
         scale = glm::vec3(1); 

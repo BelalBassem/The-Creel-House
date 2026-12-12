@@ -29,7 +29,6 @@ bool Game::init()
     }
     glfwMakeContextCurrent(window);
     glfwSwapInterval(1);
-
     if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress))
     {
         return false;
@@ -46,7 +45,6 @@ bool Game::init()
     if (!basic.valid())
         return false;
     sceneShader = &basic;
-
     if (std::filesystem::exists("shaders/lit.vert") && std::filesystem::exists("shaders/lit.frag"))
     {
         lit.load("shaders/lit.vert", "shaders/lit.frag");
@@ -143,7 +141,7 @@ void Game::render()
     shader.setVec3("u_Tint", glm::vec3(1.0));
     shader.setVec3("u_Emissive", glm::vec3(0.0));
     scenes.getLights().upload(shader);
-    scenes.draw(shader);
+    scenes.draw(shader, camera.mode());
     player.draw(shader);
 
     HudState hudState;

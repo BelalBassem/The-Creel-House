@@ -6,6 +6,7 @@
 #include "model.h"
 #include "app/AtticInteraction.h"
 #include "app/Transform.h"
+#include "camera.h"
 class AtticScene {
 public:
     const char* name() const {
@@ -14,7 +15,7 @@ public:
     void load();
     void clear();
     void update(float dt, GameContext& context);
-    void draw(const Shader& lit);
+    void draw(const Shader& lit, CameraMode mode);
     void setHorror(bool on, GameContext& context);
 
     AABB walkArea;
@@ -25,7 +26,7 @@ public:
     std::vector<Interactable*> interactables;
 
 private:
-    Model room, fanStand, fanHead, bookShelf, tv, portal;
+    Model room, roomTop, roomFront, roomSide, fanStand, fanHead, bookShelf, tv, portal;
     Model vecnaStatue, vecnaBody, radio, walkie, fireplace;
 
     PortalInteraction portalInteraction;

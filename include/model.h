@@ -56,7 +56,8 @@ public:
         for (const Texture& texture : textures_loaded)
             glDeleteTextures(1, &texture.id);
         textures_loaded.clear();
-        if (whiteTexture) glDeleteTextures(1, &whiteTexture);
+        if (whiteTexture)
+            glDeleteTextures(1, &whiteTexture);
         whiteTexture = 0;
         triangles = 0;
         directory.clear();
@@ -82,7 +83,11 @@ private:
     static std::string fileName(const std::string& path)
     {
         const size_t slash = path.find_last_of("/\\");
-        return slash == std::string::npos ? path : path.substr(slash + 1);
+        if (slash == std::string::npos) {
+            return path;
+        } else {
+            return path.substr(slash + 1);
+        }
     }
 
     void loadModel(const std::string& path)
@@ -97,7 +102,11 @@ private:
         }
 
         const size_t slash = path.find_last_of("/\\");
-        directory = slash == std::string::npos ? "./" : path.substr(0, slash + 1);
+        if (slash == std::string::npos) {
+            directory = "./";
+        } else {
+            directory = path.substr(0, slash + 1);
+        }
 
         minBounds = glm::vec3(std::numeric_limits<float>::max());
         maxBounds = -minBounds;
@@ -151,7 +160,8 @@ private:
         for (unsigned int i = 0; i < mesh->mNumFaces; i++)
         {
             const aiFace& face = mesh->mFaces[i];
-            if (face.mNumIndices != 3) continue;
+            if (face.mNumIndices != 3)
+                continue;
             indices.insert(indices.end(), face.mIndices, face.mIndices + 3);
             for (unsigned int j = 0; j < 3; j++)
             {
@@ -160,7 +170,8 @@ private:
                 maxBounds = glm::max(maxBounds, position);
             }
         }
-        if (indices.empty()) return;
+        if (indices.empty())
+            return;
         triangles += indices.size() / 3;
 
         glm::vec3 color(1.0f);
@@ -169,7 +180,8 @@ private:
         if (material.GetTexture(aiTextureType_DIFFUSE, 0, &path) == AI_SUCCESS)
         {
             const Texture texture = loadMaterialTexture(path.C_Str());
-            if (texture.id) textures.push_back(texture);
+            if (texture.id)
+                textures.push_back(texture);
         }
         if (textures.empty())
         {
@@ -188,14 +200,18 @@ private:
 
     Texture loadMaterialTexture(std::string path)
     {
-        if (path.empty()) return {0, {}};
+        if (path.empty())
+            return {0, {}};
         std::replace(path.begin(), path.end(), '\\', '/');
         for (const Texture& texture : textures_loaded)
-            if (texture.path == path) return texture;
+            if (texture.path == path)
+                return texture;
 
         unsigned int id = TextureFromFile(directory + path);
-        if (!id) id = TextureFromFile(directory + fileName(path));
-        if (!id) id = TextureFromFile(path);
+        if (!id)
+            id = TextureFromFile(directory + fileName(path));
+        if (!id)
+            id = TextureFromFile(path);
         if (id)
             textures_loaded.push_back({id, path});
         else
@@ -223,7 +239,8 @@ inline unsigned int TextureFromFile(const std::string& path)
     int width, height, channels;
     stbi_set_flip_vertically_on_load(1);
     unsigned char* data = stbi_load(path.c_str(), &width, &height, &channels, 4);
-    if (!data) return 0;
+    if (!data)
+        return 0;
 
     unsigned int textureID;
     glGenTextures(1, &textureID);

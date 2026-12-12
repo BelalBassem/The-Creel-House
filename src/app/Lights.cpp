@@ -56,7 +56,11 @@ float LightSetup::spotFlicker() const {
     if (flickerRate <= 0.0) 
         return 1.0;
     float wave = sin(time * flickerRate * 2.3) + sin(time * flickerRate * 6.1);
-    return wave < -1.1 ? 0.15 : 1.0;
+    if (wave < -1.1) {
+        return 0.15;
+    } else {
+        return 1.0;
+    }
 }
 
 void LightSetup::upload(const Shader& lit) const {
