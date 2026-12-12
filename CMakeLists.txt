@@ -35,7 +35,6 @@ file(GLOB_RECURSE PROJECT_SOURCES CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/src/*.cp
 add_executable(HauntedHouse
     ${PROJECT_SOURCES}
     include/glad.c
-    include/miniaudio.c
 )
 target_compile_features(HauntedHouse PRIVATE cxx_std_17)
 set_target_properties(HauntedHouse PROPERTIES NO_SYSTEM_FROM_IMPORTED TRUE)

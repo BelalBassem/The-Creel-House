@@ -2,8 +2,12 @@
 #include <glm/glm.hpp>
 
 struct AABB {
-    glm::vec3 min{0.0f}, max{0.0f};
-
-    glm::vec3 center() const { return (min + max) * 0.5f; }
-    glm::vec3 size() const { return max - min; }
+    glm::vec3 min = {0.0 , 0.0 , 0.0};
+    glm::vec3 max = {0.0 ,0.0 , 0.0};
+    glm::vec3 center(){ 
+        return (min + max) * float{0.5}; 
+    }
+    glm::vec3 size(){ 
+        return max - min;
+    }
 };

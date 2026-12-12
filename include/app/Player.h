@@ -21,9 +21,9 @@ public:
     glm::vec3 right() const;
     glm::vec3 eyePosition() const;
 
-    glm::vec3 position{0.0f};
-    float yawDeg = 0.0f;
-    float pitchDeg = 0.0f;
+    glm::vec3 position{0.0};
+    float yawDeg = 0.0;
+    float pitchDeg = 0.0;
     bool  visible = true;
     bool  hitBoundary = false;
 

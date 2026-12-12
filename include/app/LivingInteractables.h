@@ -6,17 +6,17 @@ class RockingChair : public Interactable {
 public:
     void animate(float t, float) override {
         interacting = true;
-        float fade = sin((t / duration) * 3.14159f);
-        current.rotationDeg.x = base.rotationDeg.x + 22.0f * fade * sin(t * 7.0f);
+        float fade = sin((t / duration) * 3.14159);
+        current.rotationDeg.x = base.rotationDeg.x + 22.0 * fade * sin(t * 7.0);
     }
     void horrorIdle(float dt) override {
         if (interacting) { interacting = false; return; }
         idleTime += dt;
-        current.rotationDeg.x = base.rotationDeg.x + 12.0f * sin(idleTime * 2.5f);
+        current.rotationDeg.x = base.rotationDeg.x + 12.0 * sin(idleTime * 2.5);
     }
-    void reset() override { Interactable::reset(); idleTime = 0.0f; interacting = false; }
+    void reset() override { Interactable::reset(); idleTime = 0.0; interacting = false; }
 private:
-    float idleTime = 0.0f;
+    float idleTime = 0.0;
     bool interacting = false;
 };
 
@@ -24,19 +24,19 @@ class GrandfatherClock : public Interactable {
 public:
     void animate(float t, float) override {
         interacting = true;
-        float k = sin((t / duration) * 3.14159f);
-        float shake = 0.05f * sin(t * 28.0f);
-        current.position = base.position + glm::vec3(shake, 0.12f * k, 0.55f * k);
+        float k = sin((t / duration) * 3.14159);
+        float shake = 0.05 * sin(t * 28.0);
+        current.position = base.position + glm::vec3(shake, 0.12 * k, 0.55 * k);
     }
     void horrorIdle(float dt) override {
         if (interacting) { interacting = false; return; }
         idleTime += dt;
-        current.position.x = base.position.x + 0.03f * sin(idleTime * 18.0f);
-        current.position.y = base.position.y + 0.08f * (0.5f + 0.5f * sin(idleTime * 2.0f));
+        current.position.x = base.position.x + 0.03 * sin(idleTime * 18.0);
+        current.position.y = base.position.y + 0.08 * (0.5 + 0.5 * sin(idleTime * 2.0));
     }
-    void reset() override { Interactable::reset(); idleTime = 0.0f; interacting = false; }
+    void reset() override { Interactable::reset(); idleTime = 0.0; interacting = false; }
 private:
-    float idleTime = 0.0f;
+    float idleTime = 0.0;
     bool interacting = false;
 };
 
@@ -44,19 +44,19 @@ class GothicStatue : public Interactable {
 public:
     void animate(float t, float) override {
         interacting = true;
-        float k = sin((t / duration) * 3.14159f);
-        float pulse = 1.0f + 0.45f * k + 0.06f * k * sin(t * 14.0f);
+        float k = sin((t / duration) * 3.14159);
+        float pulse = 1.0 + 0.45 * k + 0.06 * k * sin(t * 14.0);
         current.scale = base.scale * pulse;
     }
     void horrorIdle(float dt) override {
         if (interacting) { interacting = false; return; }
         idleTime += dt;
-        float breath = 1.0f + 0.16f * sin(idleTime * 2.2f);
+        float breath = 1.0 + 0.16 * sin(idleTime * 2.2);
         current.scale = base.scale * breath;
     }
-    void reset() override { Interactable::reset(); idleTime = 0.0f; interacting = false; }
+    void reset() override { Interactable::reset(); idleTime = 0.0; interacting = false; }
 private:
-    float idleTime = 0.0f;
+    float idleTime = 0.0;
     bool interacting = false;
 };
 
@@ -64,19 +64,19 @@ class BloodPortrait : public Interactable {
 public:
     void animate(float t, float) override {
         interacting = true;
-        float k = sin((t / duration) * 3.14159f);
-        tint = glm::mix(glm::vec3(1.0f), glm::vec3(1.0f, 0.15f, 0.15f), k);
-        emissive = glm::vec3(0.55f, 0.03f, 0.03f) * k;
+        float k = sin((t / duration) * 3.14159);
+        tint = glm::mix(glm::vec3(1.0), glm::vec3(1.0, 0.15, 0.15), k);
+        emissive = glm::vec3(0.55, 0.03, 0.03) * k;
     }
     void horrorIdle(float dt) override {
         if (interacting) { interacting = false; return; }
         idleTime += dt;
-        float glow = 0.5f + 0.5f * sin(idleTime * 4.0f);
-        tint = glm::vec3(1.0f, 0.25f, 0.25f);
-        emissive = glm::vec3(0.45f, 0.02f, 0.02f) * glow;
+        float glow = 0.5 + 0.5 * sin(idleTime * 4.0);
+        tint = glm::vec3(1.0, 0.25, 0.25);
+        emissive = glm::vec3(0.45, 0.02, 0.02) * glow;
     }
-    void reset() override { Interactable::reset(); idleTime = 0.0f; interacting = false; }
+    void reset() override { Interactable::reset(); idleTime = 0.0; interacting = false; }
 private:
-    float idleTime = 0.0f;
+    float idleTime = 0.0;
     bool interacting = false;
 };

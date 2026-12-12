@@ -1,3 +1,7 @@
+#define MINIAUDIO_IMPLEMENTATION
+#include "miniaudio.h"
+#undef MINIAUDIO_IMPLEMENTATION
+
 #include "app/Game.h"
 
 int main() {

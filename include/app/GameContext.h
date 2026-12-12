@@ -9,5 +9,5 @@ struct GameContext {
     Player* player = nullptr;
     Audio*  audio  = nullptr;
     bool    horror = false;
-    float   time   = 0.0f;
+    float   time   = 0.0;
 };

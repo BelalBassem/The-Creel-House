@@ -73,15 +73,18 @@ bool Game::init()
     m_player = std::make_unique<Player>();
     m_interaction = std::make_unique<InteractionSystem>();
     m_hud = std::make_unique<Hud>();
-
     m_ctx.camera = m_camera.get();
     m_ctx.player = m_player.get();
+    audio = std::make_unique<Audio>();
+    if (audio->init()) {
+        m_ctx.audio = audio.get();
+    } else {
+        audio.reset();
+    }
 
     m_scenes.add(std::make_unique<LivingScene>());
     m_scenes.add(std::make_unique<AtticScene>());
     m_scenes.start(m_ctx);
-    if (m_ctx.audio)
-        m_ctx.audio->loop("ambience", true);
     return true;
 }
 
@@ -106,7 +109,7 @@ void Game::run()
     while (!glfwWindowShouldClose(m_window))
     {
         double currentFrame = glfwGetTime();
-        float deltaTime = std::min((float)(currentFrame - lastFrame), 0.1f);
+        float deltaTime = std::min<float>(currentFrame - lastFrame, 0.1);
         lastFrame = currentFrame;
         m_ctx.time = (float)currentFrame;
 
@@ -121,8 +124,20 @@ void Game::frame(float dt)
 {
     Scene &scene = m_scenes.current();
 
-    if (!m_interaction->busy())
+    const glm::vec3 before = m_player->position;
+
+    if (!m_interaction->busy()) {
         m_player->processInput(m_window, dt, scene.walkArea);
+        if (m_ctx.audio && m_player->hitBoundary) {
+            m_ctx.audio->play("wall");
+        }
+    }
+
+    const bool walking = m_player->position != before;
+    if (m_ctx.audio && walking != playerWalking) {
+        m_ctx.audio->loop("footsteps", walking);
+    }
+    playerWalking = walking;
 
     m_camera->follow(*m_player, dt);
     m_interaction->update(dt, *m_camera);
@@ -142,7 +157,7 @@ void Game::render()
         return;
 
     glViewport(0, 0, fbW, fbH);
-    glClearColor(0.015f, 0.015f, 0.03f, 1.0f);
+    glClearColor(0.015, 0.015, 0.03, 1.0);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
     Scene &scene = m_scenes.current();
@@ -151,8 +166,8 @@ void Game::render()
     shader.setMat4("u_View", m_camera->view());
     shader.setMat4("u_Projection", m_camera->projection((float)fbW / fbH));
     shader.setVec3("u_ViewPos", m_camera->position());
-    shader.setVec3("u_Tint", glm::vec3(1.0f));
-    shader.setVec3("u_Emissive", glm::vec3(0.0f));
+    shader.setVec3("u_Tint", glm::vec3(1.0));
+    shader.setVec3("u_Emissive", glm::vec3(0.0));
     scene.lights.upload(shader);
     scene.draw(shader);
     m_player->draw(shader);
@@ -201,7 +216,7 @@ void Game::onKey(int key)
     case GLFW_KEY_F4:
         m_camera->togglePerspective();
         if (m_ctx.audio)
-            m_ctx.audio->play("view_change");
+            m_ctx.audio->play("camera");
         break;
     case GLFW_KEY_H:
         m_ctx.horror = !m_ctx.horror;
@@ -226,5 +241,5 @@ void Game::setView(CameraMode m)
     m_camera->frameScene(m_scenes.current().roomBox);
     m_camera->setMode(m);
     if (m_ctx.audio)
-        m_ctx.audio->play("view_change");
+        m_ctx.audio->play("camera");
 }

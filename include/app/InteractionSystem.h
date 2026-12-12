@@ -17,6 +17,6 @@ private:
     enum class Phase { Idle, FlyIn, Playing, FlyOut };
     Interactable* m_active = nullptr;
     Phase m_phase = Phase::Idle;
-    float m_t = 0.0f;
-    glm::vec3 m_focusPos{0.0f}, m_focusTarget{0.0f};
+    float m_t = 0.0;
+    glm::vec3 m_focusPos{0.0}, m_focusTarget{0.0};
 };

@@ -7,31 +7,31 @@
 class PortalInteraction : public Interactable {
 public:
     void animate(float t, float) override {
-        const float pulse = 0.5f + 0.5f * std::sin(t * 5.0f);
-        emissive = glm::vec3(0.35f, 0.08f, 0.01f) * pulse;
+        const float amount = 0.5 + 0.5 * std::sin(t * 5.0);
+        emissive = glm::vec3(0.35, 0.08, 0.01) * amount;
     }
 };
 
 class VecnaInteraction : public Interactable {
 public:
     void animate(float t, float) override {
-        const float phase = glm::two_pi<float>() * t / duration;
-        current.position.y = base.position.y - 0.09f * (1.0f - std::cos(phase));
+        const float amount = 1.0 - std::cos(glm::two_pi<float>() * t / duration);
+        current.position.y = base.position.y - 0.09 * amount;
     }
 };
 
 class FanHeadInteraction : public Interactable {
 public:
     void animate(float t, float) override {
-        const float fade = std::sin(glm::pi<float>() * t / duration);
-        current.rotationDeg.y = base.rotationDeg.y + 25.0f * fade * std::sin(t * 4.0f);
+        const float amount = std::sin(glm::pi<float>() * t / duration) * std::sin(t * 4.0);
+        current.rotationDeg.y = base.rotationDeg.y + 25.0 * amount;
     }
 };
 
-class TVScreenInteraction : public Interactable {
+class WalkieTalkieInteraction : public Interactable {
 public:
     void animate(float t, float) override {
-        const float signal = std::sin(t * 13.0f) > 0.0f ? 1.0f : 0.12f;
-        emissive = glm::vec3(0.28f, 0.40f, 0.55f) * signal;
+        const float amount = std::sin(glm::pi<float>() * t / duration) * std::sin(glm::two_pi<float>() * 9.0 * t);
+        current.position.z = base.position.z + 0.014 * amount;
     }
 };

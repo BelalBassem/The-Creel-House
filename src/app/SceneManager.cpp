@@ -26,10 +26,16 @@ bool SceneManager::switchTo(int index, GameContext& ctx) {
         ctx.horror = false;
     }
     old.onExit(ctx);
+    if (ctx.audio) {
+        ctx.audio->loop(m_current == 0 ? "living_background" : "attic_background", false);
+    }
 
     m_current = index;
     enter(ctx);
-    if (ctx.audio) ctx.audio->play("scene_switch");
+
+    if (ctx.audio) {
+        ctx.audio->play(m_current == 0 ? "scene_1" : "scene2");
+    }
     return true;
 }
 
@@ -39,10 +45,13 @@ void SceneManager::enter(GameContext& ctx) {
     if (ctx.player) {
         ctx.player->position = s.spawnPos;
         ctx.player->yawDeg = s.spawnYawDeg;
-        ctx.player->pitchDeg = 0.0f;
+        ctx.player->pitchDeg = 0.0;
     }
     if (ctx.camera) ctx.camera->frameScene(s.roomBox);
 
     s.onEnter(ctx);
+    if (ctx.audio) {
+        ctx.audio->loop(m_current == 0 ? "living_background" : "attic_background", true);
+    }
     std::cout << "[SceneManager] entered " << s.name() << std::endl;
 }

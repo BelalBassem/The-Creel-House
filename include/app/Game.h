@@ -8,6 +8,7 @@
 #include "camera.h"
 #include "app/InteractionSystem.h"
 #include "app/Player.h"
+#include "app/Audio.h"
 
 class Game {
 public:
@@ -35,6 +36,8 @@ private:
     std::unique_ptr<Player> m_player;
     std::unique_ptr<InteractionSystem> m_interaction;
     std::unique_ptr<Hud> m_hud;
+    std::unique_ptr<Audio> audio;
     SceneManager m_scenes;
     GameContext m_ctx;
+    bool playerWalking = false;
 };

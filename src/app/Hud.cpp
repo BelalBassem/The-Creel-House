@@ -7,20 +7,20 @@
 
 const char* BUTTON_LABELS[4] = {"TOP  [F1]", "FRONT  [F2]", "SIDE  [F3]", "PERSPECTIVE  [F4]"};
 
-const float MARGIN = 16.0f;
-const float BUTTON_GAP = 8.0f;
-const float BUTTON_H = 34.0f;
-const float BUTTON_PAD = 14.0f;
-const float BUTTON_TEXT = 1.6f;
-const float GLYPH_H = 7.0f;
+const float MARGIN = 16.0;
+const float BUTTON_GAP = 8.0;
+const float BUTTON_H = 34.0;
+const float BUTTON_PAD = 14.0;
+const float BUTTON_TEXT = 1.6;
+const float GLYPH_H = 7.0;
 
-const glm::vec4 WHITE(1.0f);
-const glm::vec4 GREY(0.75f, 0.75f, 0.78f, 1.0f);
-const glm::vec4 RED(0.95f, 0.15f, 0.12f, 1.0f);
-const glm::vec4 HELP_COLOR(0.8f, 0.8f, 0.85f, 0.8f);
-const glm::vec4 PROMPT_BOX(0.0f, 0.0f, 0.0f, 0.7f);
-const glm::vec4 BUTTON_ON(0.75f, 0.12f, 0.10f, 0.92f),  BORDER_ON(1.0f, 0.45f, 0.4f, 1.0f);
-const glm::vec4 BUTTON_OFF(0.06f, 0.06f, 0.08f, 0.75f), BORDER_OFF(0.45f, 0.45f, 0.5f, 0.9f);
+const glm::vec4 WHITE(1.0);
+const glm::vec4 GREY(0.75, 0.75, 0.78, 1.0);
+const glm::vec4 RED(0.95, 0.15, 0.12, 1.0);
+const glm::vec4 HELP_COLOR(0.8, 0.8, 0.85, 0.8);
+const glm::vec4 PROMPT_BOX(0.0, 0.0, 0.0, 0.7);
+const glm::vec4 BUTTON_ON(0.75, 0.12, 0.10, 0.92),  BORDER_ON(1.0, 0.45, 0.4, 1.0);
+const glm::vec4 BUTTON_OFF(0.06, 0.06, 0.08, 0.75), BORDER_OFF(0.45, 0.45, 0.5, 0.9);
 
 const char* modeName(CameraMode m) {
     switch (m) {
@@ -122,29 +122,29 @@ void Hud::draw(int winW, int winH, const HudState& st) {
         text(r.x + BUTTON_PAD, r.y + (r.h - GLYPH_H * BUTTON_TEXT) / 2, BUTTON_LABELS[i], BUTTON_TEXT, WHITE);
     }
 
-    text(MARGIN, MARGIN, st.sceneName, 2.6f, WHITE);
-    text(MARGIN, MARGIN + 30, std::string("VIEW: ") + modeName(st.mode), 1.5f, GREY);
-    if (st.horror) text(MARGIN, MARGIN + 52, "HORROR MODE", 1.8f, RED);
+    text(MARGIN, MARGIN, st.sceneName, 2.6, WHITE);
+    text(MARGIN, MARGIN + 30, std::string("VIEW: ") + modeName(st.mode), 1.5, GREY);
+    if (st.horror) text(MARGIN, MARGIN + 52, "HORROR MODE", 1.8, RED);
 
     if (!st.prompt.empty() && !st.busy) {
-        const float w = textWidth(st.prompt, 2.0f) + 32;
-        const float h = GLYPH_H * 2.0f + 20;
+        const float w = textWidth(st.prompt, 2.0) + 32;
+        const float h = GLYPH_H * 2.0 + 20;
         const float x = (winW - w) / 2;
-        const float y = winH - 90.0f;
+        const float y = winH - 90.0;
         rect(x, y, w, h, PROMPT_BOX);
-        text(x + 16, y + 10, st.prompt, 2.0f, WHITE);
+        text(x + 16, y + 10, st.prompt, 2.0, WHITE);
     }
 
-    text(MARGIN, winH - MARGIN - GLYPH_H * 1.3f,
+    text(MARGIN, winH - MARGIN - GLYPH_H * 1.3,
          "WASD move   ARROWS look   E interact   1/2 rooms   F1-F4 views   L light   H horror   ESC quit",
-         1.3f, HELP_COLOR);
+         1.3, HELP_COLOR);
 
     glDisable(GL_DEPTH_TEST);
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
     m_shader->use();
-    m_shader->setMat4("u_Projection", glm::ortho(0.0f, (float)winW, (float)winH, 0.0f));
+    m_shader->setMat4("u_Projection", glm::ortho<float>(0.0, winW, winH, 0.0));
     glBindVertexArray(m_vao);
     glBindBuffer(GL_ARRAY_BUFFER, m_vbo);
     glBufferData(GL_ARRAY_BUFFER, m_verts.size() * sizeof(Vertex), m_verts.data(), GL_STREAM_DRAW);

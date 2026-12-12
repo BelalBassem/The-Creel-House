@@ -2,7 +2,7 @@
 #include "app/Scene.h"
 #include <memory>
 #include "model.h"
-#include "../include/app/AtticInteraction.h"
+#include "app/AtticInteraction.h"
 #include "app/Transform.h"
 class AtticScene : public Scene {
 public:
@@ -13,14 +13,18 @@ public:
     void setHorror(bool on, GameContext& ctx) override;
 
 private:
-    std::unique_ptr<Model> room, fan, bookShelf, tv, portal;
+    std::unique_ptr<Model> room, fanStand, fanHead, bookShelf, tv, portal;
     std::unique_ptr<Model> vecnaStatue, vecnaBody, radio, walkie;
 
     PortalInteraction portalInteraction;
     VecnaInteraction vecnaInteraction;
     FanHeadInteraction fanHeadInteraction;
-    TVScreenInteraction tvScreenInteraction;
+    WalkieTalkieInteraction walkieInteraction;
     
-    Transform roomTransform, fanTransform, bookShelfTransform, tvTransform, portalTransform;
-    Transform vecnaStatueTransform, vecnaBodyTransform, radioTransform, walkieTransform;
+    Transform roomTransform, fanStandTransform, bookShelfTransform, tvTransform, portalTransform;
+    Transform vecnaStatueTransform, vecnaBodyTransform, radioTransform;
+
+    bool horror = false;
+    double horrorTime = 0.0;
+    double flick = 0.0;
 };

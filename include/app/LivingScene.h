@@ -32,7 +32,7 @@ private:
     BloodPortrait portrait;
 
     CameraMode camMode = CameraMode::FirstPerson;
-    glm::vec3 camPos{0.0f};
+    glm::vec3 camPos{0.0};
     bool horror = false;
-    float horrorTime = 0.0f;
+    float horrorTime = 0.0;
 };
