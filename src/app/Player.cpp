@@ -63,11 +63,12 @@ void Player::processInput(GLFWwindow* w, float dt, const AABB& walkArea) {
     if (glfwGetKey(w, GLFW_KEY_S) == GLFW_PRESS) move -= flatFront();
     if (glfwGetKey(w, GLFW_KEY_D) == GLFW_PRESS) move += right();
     if (glfwGetKey(w, GLFW_KEY_A) == GLFW_PRESS) move -= right();
-    if (glm::length(move) > 0.0f){
-        m_moving = glm::length(move) > 0.0f;
-        if (m_moving) m_walkTime += dt;
-        else          m_walkTime = 0.0f;
-        position += glm::normalize(move) * (MOVE_SPEED * dt);}
+    if (glm::length(move) > 0.0f)
+        position += glm::normalize(move) * (MOVE_SPEED * dt);
+
+    m_moving = glm::length(move) > 0.0f;
+    if (m_moving) m_walkTime += dt;
+    else          m_walkTime = 0.0f;
 
     glm::vec3 before = position;
     position.x = glm::clamp(position.x, walkArea.min.x, walkArea.max.x);
