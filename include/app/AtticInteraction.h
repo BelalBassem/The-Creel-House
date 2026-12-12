@@ -31,7 +31,9 @@ public:
 class WalkieTalkieInteraction : public Interactable {
 public:
     void animate(float t, float) override {
-        const float amount = std::sin(glm::pi<float>() * t / duration) * std::sin(glm::two_pi<float>() * 9.0 * t);
-        current.position.z = base.position.z + 0.014 * amount;
+        const float amount = t / duration;
+        current.rotationDeg.y = base.rotationDeg.y + 360.0 * amount;
+        const float vibration = std::sin(glm::pi<float>() * t / duration) * std::sin(glm::two_pi<float>() * 9.0 * t);
+        current.position.z = base.position.z + 0.014 * vibration;
     }
 };
