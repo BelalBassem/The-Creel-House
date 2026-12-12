@@ -1,18 +1,17 @@
 #pragma once
-#include <memory>
+#include <deque>
+#include "model.h"
 #include <glm/glm.hpp>
 #include "app/GL.h"
 #include "app/AABB.h"
 #include <vector>
 
-class Model;
 class Shader;
 
 class Player {
 public:
-    Player();
-    ~Player();
-
+    void load();
+    void clear();
     void processInput(GLFWwindow* w, float dt, const AABB& walkArea);
     void draw(const Shader& lit) const;
 
@@ -28,10 +27,9 @@ public:
     bool  hitBoundary = false;
 
 private:
-    std::unique_ptr<Model> m_model;
-    bool m_wasBlocked = false;
-        std::vector<std::unique_ptr<Model>> m_walkFrames;   
-    bool  m_moving = false;                             
-    float m_walkTime = 0.0f;
-
+    Model idleModel;
+    bool wasBlocked = false;
+    std::deque<Model> walkFrames;
+    bool  moving = false;
+    float walkTime = 0.0f;
 };

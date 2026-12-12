@@ -1,22 +1,25 @@
 #pragma once
-#include <memory>
-#include <vector>
-#include "app/GameContext.h"
-#include "app/Scene.h"
+#include "app/LivingScene.h"
+#include "app/AtticScene.h"
 
 class SceneManager {
 public:
-    void add(std::unique_ptr<Scene> scene);
-    void start(GameContext& ctx);
-    bool switchTo(int index, GameContext& ctx);
-    void clear() { m_scenes.clear(); }
+    void start(GameContext& context);
+    bool switchTo(int index, GameContext& context);
+    void clear();
 
-    Scene& current() { return *m_scenes[m_current]; }
-    int count() const { return static_cast<int>(m_scenes.size()); }
+    void update(float dt, GameContext& context);
+    void draw(const Shader& lit);
+    void setHorror(bool on, GameContext& context);
+    const char* name() const;
+    const AABB& getWalkArea() const;
+    const AABB& getRoomBox() const;
+    LightSetup& getLights();
+    const std::vector<Interactable*>& getInteractables() const;
 
 private:
-    void enter(GameContext& ctx);
-
-    std::vector<std::unique_ptr<Scene>> m_scenes;
-    int m_current = 0;
+    void enter(GameContext& context);
+    LivingScene living;
+    AtticScene attic;
+    int currentIndex = 0;
 };

@@ -8,7 +8,7 @@ class PortalInteraction : public Interactable {
 public:
     void animate(float t, float) override {
         const float amount = 0.5 + 0.5 * std::sin(t * 5.0);
-        emissive = glm::vec3(0.35, 0.08, 0.01) * amount;
+        glow = glm::vec3(0.35, 0.08, 0.01) * amount;
     }
 };
 

@@ -14,8 +14,16 @@ class Shader
 public:
     unsigned int ID = 0;
 
+    Shader() = default;
+
     Shader(const std::string &vertexPath, const std::string &fragmentPath)
     {
+        load(vertexPath, fragmentPath);
+    }
+
+    void load(const std::string &vertexPath, const std::string &fragmentPath)
+    {
+        clear();
 
         std::string vertexCode;
         std::string fragmentCode;
@@ -70,8 +78,14 @@ public:
 
     ~Shader()
     {
+        clear();
+    }
+
+    void clear()
+    {
         if (ID)
             glDeleteProgram(ID);
+        ID = 0;
     }
 
     bool valid() const { return ID != 0; }

@@ -29,6 +29,8 @@ public:
 
     glm::vec3 minBounds{0.0f}, maxBounds{0.0f};
 
+    Model() = default;
+
     explicit Model(const std::string& path)
     {
         loadModel(path);
@@ -39,19 +41,36 @@ public:
 
     ~Model()
     {
+        clear();
+    }
+
+    void load(const std::string& path)
+    {
+        clear();
+        loadModel(path);
+    }
+
+    void clear()
+    {
+        meshes.clear();
         for (const Texture& texture : textures_loaded)
             glDeleteTextures(1, &texture.id);
+        textures_loaded.clear();
         if (whiteTexture) glDeleteTextures(1, &whiteTexture);
+        whiteTexture = 0;
+        triangles = 0;
+        directory.clear();
+        minBounds = maxBounds = glm::vec3(0.0f);
     }
 
     void Draw(const Shader& shader, const glm::mat4& transform,
-              glm::vec3 tint = glm::vec3(1.0f), glm::vec3 emissive = glm::vec3(0.0f)) const
+              glm::vec3 scale = glm::vec3(1.0f), glm::vec3 glow = glm::vec3(0.0f)) const
     {
         shader.setMat4("u_Model", transform);
-        shader.setVec3("u_Emissive", emissive);
+        shader.setVec3("u_Emissive", glow);
         for (const Mesh& mesh : meshes)
         {
-            shader.setVec3("u_Tint", tint * mesh.color);
+            shader.setVec3("u_Tint", scale * mesh.color);
             mesh.Draw(shader);
         }
     }

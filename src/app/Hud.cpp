@@ -42,13 +42,14 @@ bool isActive(int button, CameraMode m) {
     }
 }
 
-Hud::Hud() {
-    m_shader = std::make_unique<Shader>("shaders/hud.vert", "shaders/hud.frag");
+void Hud::init() {
+    clear();
+    shader.load("shaders/hud.vert", "shaders/hud.frag");
 
-    glGenVertexArrays(1, &m_vao);
-    glGenBuffers(1, &m_vbo);
-    glBindVertexArray(m_vao);
-    glBindBuffer(GL_ARRAY_BUFFER, m_vbo);
+    glGenVertexArrays(1, &vao);
+    glGenBuffers(1, &vbo);
+    glBindVertexArray(vao);
+    glBindBuffer(GL_ARRAY_BUFFER, vbo);
     glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, pos));
     glEnableVertexAttribArray(0);
     glVertexAttribPointer(1, 4, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, color));
@@ -56,15 +57,19 @@ Hud::Hud() {
     glBindVertexArray(0);
 }
 
-Hud::~Hud() {
-    glDeleteBuffers(1, &m_vbo);
-    glDeleteVertexArrays(1, &m_vao);
+void Hud::clear() {
+    if (vbo) glDeleteBuffers(1, &vbo);
+    if (vao) glDeleteVertexArrays(1, &vao);
+    vbo = 0;
+    vao = 0;
+    shader.clear();
+    verts.clear();
 }
 
 void Hud::rect(float x, float y, float w, float h, const glm::vec4& c) {
     const Vertex topLeft{{x, y}, c}, topRight{{x + w, y}, c};
     const Vertex bottomRight{{x + w, y + h}, c}, bottomLeft{{x, y + h}, c};
-    m_verts.insert(m_verts.end(), {topLeft, topRight, bottomRight, topLeft, bottomRight, bottomLeft});
+    verts.insert(verts.end(), {topLeft, topRight, bottomRight, topLeft, bottomRight, bottomLeft});
 }
 
 float Hud::textWidth(const std::string& s, float scale) const {
@@ -107,8 +112,8 @@ Hud::Button Hud::buttonAt(double x, double y, int winW, int) const {
 }
 
 void Hud::draw(int winW, int winH, const HudState& st) {
-    if (winW <= 0 || winH <= 0 || !m_shader->valid()) return;
-    m_verts.clear();
+    if (winW <= 0 || winH <= 0 || !shader.valid()) return;
+    verts.clear();
 
     for (int i = 0; i < 4; ++i) {
         const Rect r = buttonRect(i, winW);
@@ -126,29 +131,29 @@ void Hud::draw(int winW, int winH, const HudState& st) {
     text(MARGIN, MARGIN + 30, std::string("VIEW: ") + modeName(st.mode), 1.5, GREY);
     if (st.horror) text(MARGIN, MARGIN + 52, "HORROR MODE", 1.8, RED);
 
-    if (!st.prompt.empty() && !st.busy) {
-        const float w = textWidth(st.prompt, 2.0) + 32;
+    if (!st.message.empty() && !st.busy) {
+        const float w = textWidth(st.message, 2.0) + 32;
         const float h = GLYPH_H * 2.0 + 20;
         const float x = (winW - w) / 2;
         const float y = winH - 90.0;
         rect(x, y, w, h, PROMPT_BOX);
-        text(x + 16, y + 10, st.prompt, 2.0, WHITE);
+        text(x + 16, y + 10, st.message, 2.0, WHITE);
     }
 
     text(MARGIN, winH - MARGIN - GLYPH_H * 1.3,
-         "WASD move   ARROWS look   E interact   1/2 rooms   F1-F4 views   L light   H horror   ESC quit",
+         "WASD move   ARROWS look   E interact   1/2 rooms   F1-F4 views   L spotlight   H horror   ESC quit",
          1.3, HELP_COLOR);
 
     glDisable(GL_DEPTH_TEST);
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
-    m_shader->use();
-    m_shader->setMat4("u_Projection", glm::ortho<float>(0.0, winW, winH, 0.0));
-    glBindVertexArray(m_vao);
-    glBindBuffer(GL_ARRAY_BUFFER, m_vbo);
-    glBufferData(GL_ARRAY_BUFFER, m_verts.size() * sizeof(Vertex), m_verts.data(), GL_STREAM_DRAW);
-    glDrawArrays(GL_TRIANGLES, 0, (GLsizei)m_verts.size());
+    shader.use();
+    shader.setMat4("u_Projection", glm::ortho<float>(0.0, winW, winH, 0.0));
+    glBindVertexArray(vao);
+    glBindBuffer(GL_ARRAY_BUFFER, vbo);
+    glBufferData(GL_ARRAY_BUFFER, verts.size() * sizeof(Vertex), verts.data(), GL_STREAM_DRAW);
+    glDrawArrays(GL_TRIANGLES, 0, (GLsizei)verts.size());
     glBindVertexArray(0);
 
     glDisable(GL_BLEND);

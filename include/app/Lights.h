@@ -15,6 +15,8 @@ struct PointLight {
     glm::vec3 color{1.0, 0.75, 0.45};
     float intensity = 1.0;
     float range = 8.0;
+    float fadePeriod = 4.0;
+    float minimumBrightness = 0.8;
 };
 
 struct SpotLight {
@@ -34,7 +36,7 @@ struct LightSetup {
 
     void update(float dt);
     void upload(const Shader& lit) const;
-    void cycleIntensity();
+    void cycleSpotIntensity();
 
     void setDim(float factor);
     void setTint(glm::vec3 color);
@@ -42,7 +44,7 @@ struct LightSetup {
 
 private:
     float time = 0.0;
-    int preset = 0;
+    int spotLevel = 0;
     float dim = 1.0;
     glm::vec3 tint{1.0};
     float flickerRate = 0.0;

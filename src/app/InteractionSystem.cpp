@@ -12,72 +12,72 @@ float smooth(float x) {
     return x * x * (3.0 - 2.0 * x);
 }
 }
-Interactable* InteractionSystem::nearby(const Player& player, const Scene& scene) const {
+Interactable* InteractionSystem::nearby(const Player& player, const std::vector<Interactable*>& interactables) const {
     glm::vec3 eye  = player.eyePosition();
     glm::vec3 look = player.front();
     Interactable* best = nullptr;
     float bestDist = 1e9;
 
-    for (Interactable* obj : scene.interactables) {
+    for (Interactable* obj : interactables) {
         glm::vec3 toObj = obj->center() - eye;
         float dist = glm::length(glm::vec3(toObj.x, 0.0, toObj.z));
         if (dist > obj->range) continue;
 
         float cosAngle = glm::dot(glm::normalize(toObj), look);
-        if (cosAngle < std::cos(glm::radians(obj->maxAngleDeg))) continue;
+        if (cosAngle < std::cos(glm::radians(obj->maxAngleDegree))) continue;
 
         if (dist < bestDist) { best = obj; bestDist = dist; }
     }
     return best;
 }
-bool InteractionSystem::tryInteract(const Player& player, Camera&, Scene& scene) {
+bool InteractionSystem::tryInteract(const Player& player, Camera&, const std::vector<Interactable*>& interactables) {
     if (busy()) return false;
-    Interactable* target = nearby(player, scene);
+    Interactable* target = nearby(player, interactables);
     if (!target) return false;
 
-    m_focusPos    = target->focusCamPos;
-    m_focusTarget = target->focusCamTarget;
-    if (glm::length(m_focusTarget - m_focusPos) < 0.01) {
-        m_focusTarget = target->center();
-        glm::vec3 back = player.eyePosition() - m_focusTarget;
+    focusPos    = target->cameraPosition;
+    focusTarget = target->cameraNormal;
+    if (glm::length(focusTarget - focusPos) < 0.01) {
+        focusTarget = target->center();
+        glm::vec3 back = player.eyePosition() - focusTarget;
         back.y = 0.0;
         if (glm::length(back) < 0.01) back = -player.flatFront();
-        m_focusPos = m_focusTarget + glm::normalize(back) * AUTO_DIST + glm::vec3(0.0, AUTO_RAISE, 0.0);
+        focusPos = focusTarget + glm::normalize(back) * AUTO_DIST + glm::vec3(0.0, AUTO_RAISE, 0.0);
     }
 
-    m_active = target;
-    m_phase = Phase::FlyIn;
-    m_t = 0.0;
+    active = target;
+    phase = Phase::FlyIn;
+    phaseTime = 0.0;
     return true;
 }
 void InteractionSystem::update(float dt, Camera& camera) {
-    if (!m_active) return;
-    m_t += dt;
+    if (!active) return;
+    phaseTime += dt;
 
     glm::vec3 navPos    = camera.position();
     glm::vec3 navTarget = navPos + camera.front();
 
-    if (m_phase == Phase::FlyIn) {
-        float s = smooth(m_t / FLY_TIME);
-        camera.setPose(glm::mix(navPos, m_focusPos, s), glm::mix(navTarget, m_focusTarget, s));
-        if (m_t >= FLY_TIME) { m_phase = Phase::Playing; m_t = 0.0; }
+    if (phase == Phase::FlyIn) {
+        float s = smooth(phaseTime / FLY_TIME);
+        camera.setPose(glm::mix(navPos, focusPos, s), glm::mix(navTarget, focusTarget, s));
+        if (phaseTime >= FLY_TIME) { phase = Phase::Playing; phaseTime = 0.0; }
     }
-    else if (m_phase == Phase::Playing) {
-        camera.setPose(m_focusPos, m_focusTarget);
-        m_active->animate(std::min(m_t, m_active->duration), dt);
-        if (m_t >= m_active->duration) {
-            m_active->reset();
-            m_phase = Phase::FlyOut; m_t = 0.0;
+    else if (phase == Phase::Playing) {
+        camera.setPose(focusPos, focusTarget);
+        active->animate(std::min(phaseTime, active->duration), dt);
+        if (phaseTime >= active->duration) {
+            active->reset();
+            phase = Phase::FlyOut; phaseTime = 0.0;
         }
     }
-    else if (m_phase == Phase::FlyOut) {
-        float s = smooth(m_t / FLY_TIME);
-        camera.setPose(glm::mix(m_focusPos, navPos, s), glm::mix(m_focusTarget, navTarget, s));
-        if (m_t >= FLY_TIME) { m_active = nullptr; m_phase = Phase::Idle; }
+    else if (phase == Phase::FlyOut) {
+        float s = smooth(phaseTime / FLY_TIME);
+        camera.setPose(glm::mix(focusPos, navPos, s), glm::mix(focusTarget, navTarget, s));
+        if (phaseTime >= FLY_TIME) { active = nullptr; phase = Phase::Idle; }
     }
 }
 void InteractionSystem::cancel() {
-    if (m_active) m_active->reset();
-    m_active = nullptr;
-    m_phase = Phase::Idle;
+    if (active) active->reset();
+    active = nullptr;
+    phase = Phase::Idle;
 }

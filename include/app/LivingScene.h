@@ -1,27 +1,39 @@
 #pragma once
-#include <memory>
 #include "model.h"
 #include "camera.h"
-#include "app/Scene.h"
+#include <vector>
+#include "app/AABB.h"
+#include "app/GameContext.h"
+#include "app/Lights.h"
 #include "app/Transform.h"
 #include "app/LivingInteractables.h"
 
-class LivingScene : public Scene {
+class LivingScene {
 public:
-    const char* name() const override { return "The Living Room"; }
+    const char* name() const { 
+        return "The Living Room"; 
+    }
 
-    void load() override;
-    void update(float dt, GameContext& ctx) override;
-    void draw(const Shader& lit) override;
-    void setHorror(bool on, GameContext& ctx) override;
+    void load();
+    void clear();
+    void update(float dt, GameContext& context);
+    void draw(const Shader& lit);
+    void setHorror(bool on, GameContext& context);
+
+    AABB walkArea;
+    AABB roomBox;
+    glm::vec3 spawnPosition = {0.0, 0.0, 0.0};
+    float spawnAngle = 0;
+    LightSetup lights;
+    std::vector<Interactable*> interactables;
 
 private:
     void setupLights();
     void setupInteractables();
 
-    std::unique_ptr<Model> floor, wallBack, wallFront, wallLeft, wallRight, ceiling;
-    std::unique_ptr<Model> chairModel, clockModel, statueModel, portraitModel;
-    std::unique_ptr<Model> chandelierModel, tableModel, sofaModel, cabinetModel;
+    Model floor, wallBack, wallFront, wallLeft, wallRight, ceiling;
+    Model chairModel, clockModel, statueModel, portraitModel;
+    Model chandelierModel, tableModel, sofaModel, cabinetModel;
 
     Transform chandelierBase, chandelierTransform;
     Transform tableTransform, sofaTransform, cabinetTransform;

@@ -1,5 +1,4 @@
 #pragma once
-#include <memory>
 #include <string>
 #include <vector>
 #include <glm/glm.hpp>
@@ -8,21 +7,17 @@
 
 struct HudState {
     std::string sceneName;
-    CameraMode  mode = CameraMode::FirstPerson;
-    std::string prompt;
-    bool        horror = false;
-    bool        busy = false;
+    CameraMode mode = CameraMode::FirstPerson;
+    std::string message;
+    bool horror = false;
+    bool busy = false;
 };
 
 class Hud {
 public:
     enum Button { None = -1, Top = 0, Front = 1, Side = 2, Perspective = 3 };
-
-    Hud();
-    ~Hud();
-    Hud(const Hud&) = delete;
-    Hud& operator=(const Hud&) = delete;
-
+    void init();
+    void clear();
     void draw(int winW, int winH, const HudState& state);
     Button buttonAt(double x, double y, int winW, int winH) const;
 
@@ -35,7 +30,7 @@ private:
     float textWidth(const std::string& s, float scale) const;
     Rect buttonRect(int i, int winW) const;
 
-    std::unique_ptr<Shader> m_shader;
-    unsigned int m_vao = 0, m_vbo = 0;
-    std::vector<Vertex> m_verts;
+    Shader shader;
+    unsigned int vao = 0, vbo = 0;
+    std::vector<Vertex> verts;
 };

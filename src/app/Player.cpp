@@ -17,18 +17,22 @@ const float WALK_FPS        = 7.75f;
 const int   MAX_WALK_FRAMES = 16;      
 const char* MODEL_PATH       = "assets/player/player.obj";
 }
-Player::Player() {
+void Player::load() {
+    clear();
     if (std::filesystem::exists(MODEL_PATH))
-        m_model = std::make_unique<Model>(MODEL_PATH);
+        idleModel.load(MODEL_PATH);
 
     for (int i = 0; i < MAX_WALK_FRAMES; ++i) {
         std::string path = "assets/player/walk_" + std::to_string(i) + ".obj";
         if (!std::filesystem::exists(path)) break;
-        m_walkFrames.push_back(std::make_unique<Model>(path));
+        walkFrames.emplace_back(path);
     }
 }
 
-Player::~Player() = default;
+void Player::clear() {
+    walkFrames.clear();
+    idleModel.clear();
+}
 glm::vec3 Player::front() const {
     float yawRad   = glm::radians(yawDeg - 90.0);
     float pitchRad = glm::radians(pitchDeg);
@@ -66,33 +70,33 @@ void Player::processInput(GLFWwindow* w, float dt, const AABB& walkArea) {
     if (glm::length(move) > 0.0)
         position += glm::normalize(move) * (MOVE_SPEED * dt);
 
-    m_moving = glm::length(move) > 0.0f;
-    if (m_moving) m_walkTime += dt;
-    else          m_walkTime = 0.0f;
+    moving = glm::length(move) > 0.0f;
+    if (moving) walkTime += dt;
+    else          walkTime = 0.0f;
 
     glm::vec3 before = position;
     position.x = glm::clamp(position.x, walkArea.min.x, walkArea.max.x);
     position.z = glm::clamp(position.z, walkArea.min.z, walkArea.max.z);
     bool blocked = (position != before);
-    hitBoundary = blocked && !m_wasBlocked;
-    m_wasBlocked = blocked;
+    hitBoundary = blocked && !wasBlocked;
+    wasBlocked = blocked;
 }
 void Player::draw(const Shader& lit) const {
     if (!visible) return;
 
-    const Model* ref = !m_walkFrames.empty() ? m_walkFrames[0].get() : m_model.get();
+    const Model* ref = !walkFrames.empty() ? &walkFrames[0] : &idleModel;
     if (!ref || ref->meshes.empty()) return;
 
-    const Model* pose = m_model.get();
-    if (m_moving && !m_walkFrames.empty()) {
-        int i = static_cast<int>(m_walkTime * WALK_FPS) % static_cast<int>(m_walkFrames.size());
-        pose = m_walkFrames[i].get();
+    const Model* pose = &idleModel;
+    if (moving && !walkFrames.empty()) {
+        int i = static_cast<int>(walkTime * WALK_FPS) % static_cast<int>(walkFrames.size());
+        pose = &walkFrames[i];
     }
     if (!pose || pose->meshes.empty()) pose = ref;
 
     glm::mat4 standUp = glm::rotate(glm::mat4(1.0), glm::radians(MODEL_STAND_UP), glm::vec3(1.0, 0.0, 0.0));
-    glm::vec3 a  = glm::vec3(standUp * glm::vec4(m_model->minBounds, 1.0));
-    glm::vec3 b  = glm::vec3(standUp * glm::vec4(m_model->maxBounds, 1.0));
+    glm::vec3 a  = glm::vec3(standUp * glm::vec4(idleModel.minBounds, 1.0));
+    glm::vec3 b  = glm::vec3(standUp * glm::vec4(idleModel.maxBounds, 1.0));
     glm::vec3 lo = glm::min(a, b), hi = glm::max(a, b);
 
     float height = hi.y - lo.y;

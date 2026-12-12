@@ -1,20 +1,32 @@
 #pragma once
-#include "app/Scene.h"
-#include <memory>
+#include <vector>
+#include "app/AABB.h"
+#include "app/GameContext.h"
+#include "app/Lights.h"
 #include "model.h"
 #include "app/AtticInteraction.h"
 #include "app/Transform.h"
-class AtticScene : public Scene {
+class AtticScene {
 public:
-    const char* name() const override { return "The Attic"; }
-    void load() override;
-    void update(float dt, GameContext& ctx) override;
-    void draw(const Shader& lit) override;
-    void setHorror(bool on, GameContext& ctx) override;
+    const char* name() const {
+        return "The Attic"; 
+    }
+    void load();
+    void clear();
+    void update(float dt, GameContext& context);
+    void draw(const Shader& lit);
+    void setHorror(bool on, GameContext& context);
+
+    AABB walkArea;
+    AABB roomBox;
+    glm::vec3 spawnPosition = {0.0, 0.0, 0.0};
+    float spawnAngle = 0;
+    LightSetup lights;
+    std::vector<Interactable*> interactables;
 
 private:
-    std::unique_ptr<Model> room, fanStand, fanHead, bookShelf, tv, portal;
-    std::unique_ptr<Model> vecnaStatue, vecnaBody, radio, walkie;
+    Model room, fanStand, fanHead, bookShelf, tv, portal;
+    Model vecnaStatue, vecnaBody, radio, walkie, fireplace;
 
     PortalInteraction portalInteraction;
     VecnaInteraction vecnaInteraction;
@@ -22,7 +34,7 @@ private:
     WalkieTalkieInteraction walkieInteraction;
     
     Transform roomTransform, fanStandTransform, bookShelfTransform, tvTransform, portalTransform;
-    Transform vecnaStatueTransform, vecnaBodyTransform, radioTransform;
+    Transform vecnaStatueTransform, vecnaBodyTransform, radioTransform, fireplaceTransform;
 
     bool horror = false;
     double horrorTime = 0.0;

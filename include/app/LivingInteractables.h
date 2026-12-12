@@ -65,15 +65,15 @@ public:
     void animate(float t, float) override {
         interacting = true;
         float k = sin((t / duration) * 3.14159);
-        tint = glm::mix(glm::vec3(1.0), glm::vec3(1.0, 0.15, 0.15), k);
-        emissive = glm::vec3(0.55, 0.03, 0.03) * k;
+        scale = glm::mix(glm::vec3(1.0), glm::vec3(1.0, 0.15, 0.15), k);
+        glow = glm::vec3(0.55, 0.03, 0.03) * k;
     }
     void horrorIdle(float dt) override {
         if (interacting) { interacting = false; return; }
         idleTime += dt;
-        float glow = 0.5 + 0.5 * sin(idleTime * 4.0);
-        tint = glm::vec3(1.0, 0.25, 0.25);
-        emissive = glm::vec3(0.45, 0.02, 0.02) * glow;
+        float glowAmount = 0.5 + 0.5 * sin(idleTime * 4.0);
+        scale = glm::vec3(1.0, 0.25, 0.25);
+        glow = glm::vec3(0.45, 0.02, 0.02) * glowAmount;
     }
     void reset() override { Interactable::reset(); idleTime = 0.0; interacting = false; }
 private:

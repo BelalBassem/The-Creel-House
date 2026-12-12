@@ -5,53 +5,106 @@
 
 #include <iostream>
 
-void SceneManager::add(std::unique_ptr<Scene> scene) {
-    std::cout << "[SceneManager] loading " << scene->name() << std::endl;
-    scene->load();
-    m_scenes.push_back(std::move(scene));
+void SceneManager::start(GameContext& context) {
+    std::cout << "[SceneManager] loading " << living.name() << std::endl;
+    living.load();
+    std::cout << "[SceneManager] loading " << attic.name() << std::endl;
+    attic.load();
+    currentIndex = 0;
+    enter(context);
 }
 
-void SceneManager::start(GameContext& ctx) {
-    if (m_scenes.empty()) return;
-    m_current = 0;
-    enter(ctx);
+void SceneManager::clear() {
+    // Release the models while the OpenGL context is still available.
+    living.clear();
+    attic.clear();
 }
 
-bool SceneManager::switchTo(int index, GameContext& ctx) {
-    if (index < 0 || index >= count() || index == m_current) return false;
+void SceneManager::update(float dt, GameContext& context) {
+    if (currentIndex == 0)
+        living.update(dt, context);
+    else
+        attic.update(dt, context);
+}
 
-    Scene& old = current();
-    if (ctx.horror) {
-        old.setHorror(false, ctx);
-        ctx.horror = false;
+void SceneManager::draw(const Shader& lit) {
+    if (currentIndex == 0)
+        living.draw(lit);
+    else
+        attic.draw(lit);
+}
+
+void SceneManager::setHorror(bool on, GameContext& context) {
+    if (currentIndex == 0)
+        living.setHorror(on, context);
+    else
+        attic.setHorror(on, context);
+}
+
+const char* SceneManager::name() const {
+    if (currentIndex == 0)
+        return living.name();
+    return attic.name();
+}
+
+const AABB& SceneManager::getWalkArea() const {
+    if (currentIndex == 0)
+        return living.walkArea;
+    return attic.walkArea;
+}
+
+const AABB& SceneManager::getRoomBox() const {
+    if (currentIndex == 0)
+        return living.roomBox;
+    return attic.roomBox;
+}
+
+LightSetup& SceneManager::getLights() {
+    if (currentIndex == 0)
+        return living.lights;
+    return attic.lights;
+}
+
+const std::vector<Interactable*>& SceneManager::getInteractables() const {
+    if (currentIndex == 0)
+        return living.interactables;
+    return attic.interactables;
+}
+
+bool SceneManager::switchTo(int index, GameContext& context) {
+    if (index < 0 || index >= 2 || index == currentIndex) return false;
+
+    if (context.horror) {
+        setHorror(false, context);
+        context.horror = false;
     }
-    old.onExit(ctx);
-    if (ctx.audio) {
-        ctx.audio->loop(m_current == 0 ? "living_background" : "attic_background", false);
+    if (context.audio) {
+        context.audio->loop(currentIndex == 0 ? "living_background" : "attic_background", false);
     }
 
-    m_current = index;
-    enter(ctx);
+    currentIndex = index;
+    enter(context);
 
-    if (ctx.audio) {
-        ctx.audio->play(m_current == 0 ? "scene_1" : "scene2");
+    if (context.audio) {
+        context.audio->play(currentIndex == 0 ? "scene_1" : "scene2");
     }
     return true;
 }
 
-void SceneManager::enter(GameContext& ctx) {
-    Scene& s = current();
-
-    if (ctx.player) {
-        ctx.player->position = s.spawnPos;
-        ctx.player->yawDeg = s.spawnYawDeg;
-        ctx.player->pitchDeg = 0.0;
+void SceneManager::enter(GameContext& context) {
+    if (context.player) {
+        if (currentIndex == 0) {
+            context.player->position = living.spawnPosition;
+            context.player->yawDeg = living.spawnAngle;
+        } else {
+            context.player->position = attic.spawnPosition;
+            context.player->yawDeg = attic.spawnAngle;
+        }
+        context.player->pitchDeg = 0.0;
     }
-    if (ctx.camera) ctx.camera->frameScene(s.roomBox);
-
-    s.onEnter(ctx);
-    if (ctx.audio) {
-        ctx.audio->loop(m_current == 0 ? "living_background" : "attic_background", true);
+    if (context.camera) context.camera->frameScene(getRoomBox());
+    if (context.audio) {
+        context.audio->loop(currentIndex == 0 ? "living_background" : "attic_background", true);
     }
-    std::cout << "[SceneManager] entered " << s.name() << std::endl;
+    std::cout << "[SceneManager] entered " << name() << std::endl;
 }

@@ -4,16 +4,20 @@
 #include <cmath>
 
 void AtticScene::load() {
-    room = std::make_unique<Model>("assets/attic/silent_hill_attic/silent_hill_attic_clean.obj");
-    fanStand = std::make_unique<Model>("assets/attic/floor_fan/floor_fan.obj");
-    fanHead = std::make_unique<Model>("assets/attic/floor_fan/floor_fan_head.obj");
-    bookShelf = std::make_unique<Model>("assets/attic/old_bookshelf/old_bookshelf.obj");
-    tv = std::make_unique<Model>("assets/attic/soviet_crt_tv/soviet_crt_tv.obj");
-    portal = std::make_unique<Model>("assets/attic/upside_down_portal/upside_down_portal.obj");
-    vecnaStatue = std::make_unique<Model>("assets/attic/vecna_sculpt/vecna_sculpt.obj");
-    vecnaBody = std::make_unique<Model>("assets/attic/vecna_with_tendrils/vecna_with_tendrils.obj");
-    radio = std::make_unique<Model>("assets/attic/vintage_radio/vintage_radio.obj");
-    walkie = std::make_unique<Model>("assets/attic/walkie_talkie/walkie_talkie.obj");
+    room.load("assets/attic/silent_hill_attic/silent_hill_attic_clean.obj");
+    fanStand.load("assets/attic/floor_fan/floor_fan.obj");
+    fanHead.load("assets/attic/floor_fan/floor_fan_head.obj");
+    bookShelf.load("assets/attic/old_bookshelf/old_bookshelf.obj");
+    tv.load("assets/attic/soviet_crt_tv/soviet_crt_tv.obj");
+    portal.load("assets/attic/upside_down_portal/upside_down_portal.obj");
+    vecnaStatue.load("assets/attic/vecna_sculpt/vecna_sculpt.obj");
+    vecnaBody.load("assets/attic/vecna_with_tendrils/vecna_with_tendrils.obj");
+    radio.load("assets/attic/vintage_radio/vintage_radio.obj");
+    walkie.load("assets/attic/walkie_talkie/walkie_talkie.obj");
+
+    fireplace.load("assets/attic/fireplace/fireplace.obj");
+    fireplaceTransform.position = {1.0, 0.0, -1.8};
+    fireplaceTransform.scale = glm::vec3(2.0);
 
     roomTransform.scale = glm::vec3(0.01);
     roomTransform.position = {3.0, -3.28, 0.0};
@@ -43,68 +47,77 @@ void AtticScene::load() {
     radioTransform.rotationDeg.y = -90.0;
 
     portalInteraction.name = "Portal";
-    portalInteraction.model = portal.get();
+    portalInteraction.model = &portal;
     portalInteraction.base = portalTransform;
     portalInteraction.current = portalInteraction.base;
     portalInteraction.range = 2.5;
-    portalInteraction.maxAngleDeg = 45.0;
+    portalInteraction.maxAngleDegree = 45.0;
 
     vecnaInteraction.name = "Vecna";
-    vecnaInteraction.model = vecnaBody.get();
+    vecnaInteraction.model = &vecnaBody;
     vecnaInteraction.base = vecnaBodyTransform;
     vecnaInteraction.current = vecnaInteraction.base;
     vecnaInteraction.range = 2.5;
-    vecnaInteraction.maxAngleDeg = 45.0;
+    vecnaInteraction.maxAngleDegree = 45.0;
 
     fanHeadInteraction.name = "Floor Fan";
-    fanHeadInteraction.model = fanHead.get();
+    fanHeadInteraction.model = &fanHead;
     fanHeadInteraction.base = fanStandTransform;
     const glm::vec4 fanHeadPivot{0.0, 0.974884, 0.0, 1.0};
     fanHeadInteraction.base.position = glm::vec3(fanStandTransform.matrix() * fanHeadPivot);
     fanHeadInteraction.reset();
     fanHeadInteraction.range = 2.3;
-    fanHeadInteraction.maxAngleDeg = 35.0;
-    fanHeadInteraction.focusCamTarget = fanHeadInteraction.center();
-    fanHeadInteraction.focusCamPos = fanHeadInteraction.focusCamTarget + glm::vec3(0.48, 0.11, 0.65);
+    fanHeadInteraction.maxAngleDegree = 35.0;
+    fanHeadInteraction.cameraNormal = fanHeadInteraction.center();
+    fanHeadInteraction.cameraPosition = fanHeadInteraction.cameraNormal + glm::vec3(0.48, 0.11, 0.65);
 
     walkieInteraction.name = "Walkie-Talkie";
-    walkieInteraction.model = walkie.get();
+    walkieInteraction.model = &walkie;
     walkieInteraction.base.position = {3.158, 1.031, 2.041};
     walkieInteraction.base.scale = glm::vec3(0.193);
     walkieInteraction.base.rotationDeg.y = -90.0;
     walkieInteraction.reset();
     walkieInteraction.range = 2.2;
-    walkieInteraction.maxAngleDeg = 25.0;
-    walkieInteraction.focusCamTarget = walkieInteraction.center();
-    walkieInteraction.focusCamPos = walkieInteraction.focusCamTarget + glm::vec3(-0.25, 0.06, 0.04);
+    walkieInteraction.maxAngleDegree = 25.0;
+    walkieInteraction.cameraNormal = walkieInteraction.center();
+    walkieInteraction.cameraPosition = walkieInteraction.cameraNormal + glm::vec3(-0.25, 0.06, 0.04);
 
     interactables = {&portalInteraction, &vecnaInteraction, &fanHeadInteraction, &walkieInteraction};
 
-    spawnPos = {0.0, 0.0, 0.25};
+    spawnPosition = {0.0, 0.0, 0.25};
     walkArea = {{-1.8, 0.0, -1.8}, {1.8, 0.0, 2.0}};
-    roomBox = {room->minBounds * roomTransform.scale + roomTransform.position,
-               room->maxBounds * roomTransform.scale + roomTransform.position};
-    lights.ambient = 0.65;
-    lights.points = {{{-0.3, 2.0, -0.6}, {1.0, 0.92, 0.8}, 0.8, 6.0}};
+    roomBox = {room.minBounds * roomTransform.scale + roomTransform.position,room.maxBounds * roomTransform.scale + roomTransform.position};
+    lights.ambient = 0.12;
+    lights.dir.direction = {-0.3, -1.0, -0.2};
+    lights.dir.color = {0.45, 0.60, 1.0};
+    lights.dir.intensity = 0.45;
+    lights.points = {{{1.0, 0.45, -1.55}, {1.0, 0.35, 0.08}, 1.8, 6.0, 1.0, 0.55}};
+    lights.spot.position = {-1.5, 2.3, 1.8};
+    lights.spot.direction = glm::normalize(vecnaInteraction.center() - lights.spot.position);
+    lights.spot.color = {0.80, 0.85, 1.0};
+    lights.spot.intensity = 2.8;
+    lights.spot.innerDeg = 18.0;
+    lights.spot.outerDeg = 28.0;
 }
 
 void AtticScene::draw(const Shader& lit) {
-    room->Draw(lit, roomTransform.matrix());
-    fanStand->Draw(lit, fanStandTransform.matrix());
+    room.Draw(lit, roomTransform.matrix());
+    fireplace.Draw(lit, fireplaceTransform.matrix());
+    fanStand.Draw(lit, fanStandTransform.matrix());
     fanHeadInteraction.draw(lit);
-    bookShelf->Draw(lit, bookShelfTransform.matrix());
-    tv->Draw(lit, tvTransform.matrix());
+    bookShelf.Draw(lit, bookShelfTransform.matrix());
+    tv.Draw(lit, tvTransform.matrix());
 
-    glm::vec3 portalGlow = portalInteraction.emissive;
+    glm::vec3 portalGlow = portalInteraction.glow;
     if (horror) {
         const float amount = 0.5 + 0.5 * std::sin(22.0 * horrorTime);
         portalGlow += glm::vec3(0.65, 0.08, 0.02) * amount;
     }
-    portal->Draw(lit, portalInteraction.current.matrix(), portalInteraction.tint, portalGlow);
+    portal.Draw(lit, portalInteraction.current.matrix(), portalInteraction.scale, portalGlow);
 
-    vecnaStatue->Draw(lit, vecnaStatueTransform.matrix());
+    vecnaStatue.Draw(lit, vecnaStatueTransform.matrix());
     vecnaInteraction.draw(lit);
-    radio->Draw(lit, radioTransform.matrix());
+    radio.Draw(lit, radioTransform.matrix());
     walkieInteraction.draw(lit);
 }
 
@@ -147,6 +160,19 @@ void AtticScene::setHorror(bool value, GameContext& context) {
         context.audio->loop("horror_attic", false);
         context.audio->loop("attic_background", true);    
     }
-    
-    
+}
+
+void AtticScene::clear() {
+    interactables.clear();
+    room.clear();
+    fanStand.clear();
+    fanHead.clear();
+    bookShelf.clear();
+    tv.clear();
+    portal.clear();
+    vecnaStatue.clear();
+    vecnaBody.clear();
+    radio.clear();
+    walkie.clear();
+    fireplace.clear();
 }
