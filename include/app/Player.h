@@ -19,6 +19,8 @@ public:
     glm::vec3 flatFront() const;
     glm::vec3 right() const;
     glm::vec3 eyePosition() const;
+    void setObstacles(const AABB& forWalkArea, const std::vector<AABB>& boxes);
+    static AABB boxOf(const Model& model, const glm::mat4& matrix);
 
     glm::vec3 position{0.0};
     float yawDeg = 0.0;
@@ -32,4 +34,7 @@ private:
     std::deque<Model> walkFrames;
     bool  moving = false;
     float walkTime = 0.0f;
+    bool blockedAt(const glm::vec3& p) const;
+    std::vector<AABB> obstacles;
+    AABB obstacleArea;
 };
